@@ -6,6 +6,17 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-11-29
+
+### Upstream and vendored sync
+
+- Fetched `upstream/main`; it remains at `bbadaa6`, already merged into local `main`, so no merge was needed.
+- Synced `vendor/pstack/` (`scripts/sync-pstack.sh main`) from `b7b93c36be9bcc36a74db438e0fd385d660bc559` to `4d5593ed7f5d978ab643800443aad3d8c131d289`, upgrading `0.15.48` to `0.15.49`:
+  - `statechart` now also compiles Lean 4 (`v4.34.1`) proofs (`scripts/lean/`, `--tactics`, plain-English `--view` modules with compiler-enforced soundness rules) into `lemmas.mmd` dependency flowcharts, `proof.mmd` proof trees, `report.md`, and `facts.json`, flagging `sorry`, failing steps, native code, and custom axioms, with matching Pele CSS classes in `references/render.md` and updated descriptions in `README.md`, `poteto-help`, and `docs/guide/06-verify-and-ship.md`.
+  - Updated `skills/engineering/ask-matt/PSTACK.md` and `docs/engineering/ask-matt.md` to cover `statechart`'s Lean 4 proof charts. `skills/engineering/ask-matt/SKILL.md`, README summaries, `ask-matt/agents/openai.yaml`, both fork harness adapters (`dsh.md`, `pi.md`), and `scripts/sync-pstack.sh` rewrites remain aligned with no changes needed; skill names are unchanged so no relink is needed.
+- Synced `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`): upstream commit remains `72199a8508b019c950c909a5b2a9906d5cfc452c`; recorded `summarize-pr-tree: e67dd4e2645aeeb3600eca7770d2b72bd44a8761` in `vendor/mellamopablo/UPSTREAM` and restored executable mode (`755`) on `vendor/mellamopablo/skills/summarize-pr/scripts/check-update.sh`.
+- Checked `vendor/ui-diff` submodule: already up to date at `66454fb`.
+
 ## 2026-11-28
 
 ### Upstream and vendored sync

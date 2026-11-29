@@ -44,7 +44,7 @@ The skill's leading word is **flow**, a path *through* the skills rather than a 
 | Understand how existing code works | pstack's `how`, one read-only exploration-and-explanation brief |
 | Recover why a design was chosen or changed | pstack's `why`, starting from the commits and PR discussions rather than inferring intent from the code |
 | Learn both how an existing change works and why it has that shape | `pstack-teach`, rather than the multi-session learning workspace that `teach` creates |
-| Pin down a lifecycle or check event interleavings | `state-modeling` for an ordinary lifecycle; when concurrent, retried, or late events decide correctness, run pstack's `statechart` explicitly to model-check it |
+| Pin down a lifecycle, check event interleavings, or inspect a Lean 4 proof | `state-modeling` for an ordinary lifecycle; run pstack's `statechart` explicitly to TLA+ model-check concurrent, retried, or late events, or to chart a Lean 4 proof's lemma dependencies and unproven gaps |
 | Check standards and spec coverage | `code-review`; use pstack's `interrogate` for demonstrated failures, or `blast-radius` for consequences outside the diff |
 
 The router keeps the flow you already chose unless the requested deliverable calls for a different one. A settled spec can feed pstack, but `implement` and `poteto-mode` are alternative drivers, not two required phases of the same build.
