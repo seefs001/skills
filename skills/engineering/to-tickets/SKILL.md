@@ -94,7 +94,7 @@ Only when the ticket changes stateful behavior; otherwise omit this section.
 
 <issue-template>
 
-## Parent
+## Parent (optional)
 
 The parent issue's title followed by its reference on the tracker.
 

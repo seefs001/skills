@@ -63,6 +63,10 @@ It was removed, and it was not deprecated. Its job moved into `domain-modeling`,
 **How do I get a glossary for a codebase that has none?**
 Ask for it explicitly rather than waiting for it to accumulate. `/grill-with-docs help me scaffold my existing repo with a GLOSSARY.md` is the documented route. Expect a long interrogation. One user reported more than 50 questions before the file was in shape. Incidental use builds the glossary far too slowly on a brownfield repo.
 
+**What if the code moves on from an ADR?**
+
+Write a new ADR for the decision the code now reflects. In **Considered Options**, name the old approach and explain why you dropped it. Delete the old ADR from the current tree; Git keeps the history.
+
 **Can I keep the domain model and use my own ADR format?**
 Not cleanly today. The glossary half and the ADR half ship in one skill, so a team with an established ADR convention (different template, different location, different naming) gets instructions that conflict with its house style. The current options are to copy the skill locally and edit it, or to override the ADR conventions in your repo's own agent docs. Splitting the two apart is [an open request](https://github.com/mattpocock/skills/issues/557).
 

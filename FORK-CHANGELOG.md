@@ -6,6 +6,14 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-11-30
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `adadb05`. Added the experimental `perfect-docs` route to `ask-matt` without shipping the skill in the plugin. Refreshed the docs for replacing outdated ADRs, querying a GitHub map's own sub-issues, and omitting the `Parent` section for standalone tickets. The fork's `to-tickets` state-modeling guidance remains intact.
+- Synced pstack to `8377190`. Only the pin changed; the vendored content remains at `0.15.49`, and its routing and harness adapters still apply.
+- MeLlamoPablo/skills is already current at `72199a8`; the `ui-diff` submodule remains pinned at `66454fb`.
+
 ## 2026-11-29
 
 ### Upstream and vendored sync

@@ -96,6 +96,7 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 
 Off the main flow entirely.
 
+- **`/perfect-docs`** (experimental, not shipped in the plugin): design or audit a library docs site. Use it to plan a quick start per mode, decide what belongs in Learn, Guides, or Reference, and check examples and export coverage against the source.
 - **`/ui-diff`** (local only): compare a frontend change against its base (routes, hover/focus/open states, recorded flows, or single components) with measured element changes, before/after screenshots, and highlighted pixel differences.
 - **`/summarize-pr`** (local only): build a simplified HTML overview of a pull request (direction, shortened diffs, flow charts, decisions, open human review threads, and tests) so a reviewer can check the PR's direction without reading all of its code. Unlike `/pr`, which writes the PR description body itself, `/summarize-pr` produces a standalone review page.
 
