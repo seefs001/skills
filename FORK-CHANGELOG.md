@@ -6,6 +6,15 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-01
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `fe3b143` (#1478, where upstream updated `implement` to commit before calling `code-review`). Resolved the conflict in `skills/engineering/implement/SKILL.md` by keeping this fork's separate optional review phase (matching `docs/engineering/implement.md`) and its `state-modeling` guidance.
+- Synced `vendor/pstack/` (`scripts/sync-pstack.sh main`) from `8377190` (`0.15.49`) to `eb55343` (`0.15.50`): prose tightening and clarifications in `statechart/SKILL.md` (explicit `Open goal` outcome, color class list, copying Lake packages into a temporary folder) and `statechart/references/render.md` (placing `<style>` inside the root `<svg>` element). No entry points, skill names, behaviour, or adapter rows changed, so `ask-matt` routing, docs, and both fork harness adapters (`dsh.md`, `pi.md`) remain aligned with no edits needed.
+- Synced `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`): already current at `72199a8`, no changes.
+- Checked `vendor/ui-diff` submodule: upstream remains at `66454fb`, no changes.
+
 ## 2026-11-30
 
 ### Upstream and vendored sync
