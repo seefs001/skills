@@ -1,3 +1,3 @@
-source: https://github.com/cursor/plugins/tree/eb55343ae3a4756eb49fee9367d1e870992414b4/harness/pstack/claude-code
-commit: eb55343ae3a4756eb49fee9367d1e870992414b4
+source: https://github.com/cursor/plugins/tree/43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9/harness/pstack/claude-code
+commit: 43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9
 version: 0.15.50
