@@ -6,6 +6,15 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-03
+
+### Upstream and vendored sync
+
+- Fetched `upstream/main`; it remains at `fe3b143`, already merged into local `main`, so no merge was needed.
+- Synced `vendor/pstack/` (`scripts/sync-pstack.sh main`) from `43fc4fd` to `ee0b0d8`. Metadata-only sync: vendored content is unchanged and the version remains `0.15.50`, so existing `ask-matt` routing, docs, and DSH/Pi adapters still apply.
+- Checked `vendor/mellamopablo/` (`MeLlamoPablo/skills`): already current at `72199a8`, no changes.
+- Checked `vendor/ui-diff` submodule: already current at `66454fb`, no changes.
+
 ## 2026-12-01
 
 ### Upstream and vendored sync
