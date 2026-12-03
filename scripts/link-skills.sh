@@ -52,18 +52,31 @@ while IFS= read -r -d '' skill_md; do
 done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0 | sort -z)
 
 # Link vendored skills after repo-owned skills so local names win.
-if [ ! -f "$REPO/vendor/ui-diff/skills/ui-diff/SKILL.md" ]; then
-  echo "skip ui-diff: run git submodule update --init -- vendor/ui-diff and re-run this script" >&2
-fi
-for src in "$REPO/vendor/pstack/skills"/* "$REPO/vendor/mellamopablo/skills"/* "$REPO/vendor/ui-diff/skills"/*; do
-  [ -f "$src/SKILL.md" ] || continue
-  name="$(basename "$src")"
-  if [ "${#names[@]}" -gt 0 ] && printf '%s\n' "${names[@]}" | grep -qxF "$name"; then
-    echo "skip $src: name already linked"
-    continue
-  fi
-  names+=("$name")
-  srcs+=("$src")
+SUBMODULE_VENDORS=("vendor/ui-diff" "vendor/vtrivedy")
+for sub in "${SUBMODULE_VENDORS[@]}"; do
+  for skill_md in "$REPO/$sub/skills"/*/SKILL.md; do
+    [ -f "$skill_md" ] && continue 2
+  done
+  echo "skip $sub: run git submodule update --init -- $sub and re-run this script" >&2
+done
+
+VENDOR_SKILL_ROOTS=(
+  "$REPO/vendor/pstack/skills"
+  "$REPO/vendor/mellamopablo/skills"
+  "$REPO/vendor/ui-diff/skills"
+  "$REPO/vendor/vtrivedy/skills"
+)
+for root in "${VENDOR_SKILL_ROOTS[@]}"; do
+  for src in "$root"/*; do
+    [ -f "$src/SKILL.md" ] || continue
+    name="$(basename "$src")"
+    if [ "${#names[@]}" -gt 0 ] && printf '%s\n' "${names[@]}" | grep -qxF "$name"; then
+      echo "skip $src: name already linked"
+      continue
+    fi
+    names+=("$name")
+    srcs+=("$src")
+  done
 done
 
 for DEST in "${DESTS[@]}"; do

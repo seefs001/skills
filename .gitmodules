@@ -1,3 +1,6 @@
 [submodule "vendor/ui-diff"]
 	path = vendor/ui-diff
 	url = https://github.com/imuratalpay/ui-diff.git
+[submodule "vendor/vtrivedy"]
+	path = vendor/vtrivedy
+	url = https://github.com/vtrivedy/skills.git

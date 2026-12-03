@@ -15,6 +15,11 @@ Use this file for fork-only notes. The upstream package changelog remains in
 - Checked `vendor/mellamopablo/` (`MeLlamoPablo/skills`): already current at `72199a8`, no changes.
 - Checked `vendor/ui-diff` submodule: already current at `66454fb`, no changes.
 
+### Vendored vtrivedy/skills
+
+- Pinned `vendor/vtrivedy` at `0632695da8402467388b3d1012b088b050592eca`. `scripts/link-skills.sh` links `eval-factory` and `theory-of-mind` locally, and `scripts/check-fork.sh` checks for duplicate names across all skill sources except `deprecated/`.
+- Documented submodule setup in `CLAUDE.md` and added both skills to the `ask-matt` router and its docs.
+
 ## 2026-12-01
 
 ### Upstream and vendored sync

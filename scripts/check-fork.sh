@@ -75,10 +75,25 @@ EM=$(printf '\342\200\224')
 em_hits=$(rg -l "$EM" --glob '!vendor/**' --glob '!CHANGELOG.md' --glob '!.scratch/**' --glob '!node_modules/**' . || true)
 while IFS= read -r f; do [ -n "$f" ] && err "em-dash in $f"; done <<< "$em_hits"
 
-# 7. Vendored pstack: no name collisions, no leftover Claude Code adapter openers, no corrupted /pstack: docs.
+# 7. Skill directory names must be unique across repo-owned and vendored skills.
+collisions=$({
+  find skills -name SKILL.md -not -path 'skills/deprecated/*' &&
+    for s in vendor/*/skills/*/SKILL.md; do
+      if [ -f "$s" ]; then printf '%s\n' "$s"; fi
+    done
+} | awk -F/ '{
+  sub(/\/SKILL.md$/, "")
+  name = $NF
+  sources[name] = sources[name] (count[name]++ ? ", " : "") $0
+  if ($1 == "vendor" && $2 == "pstack") hint[name] = "; add it to RENAMES"
+} END {
+  for (name in sources) if (count[name] > 1)
+    print "skill " name " collides: " sources[name] hint[name]
+}') || err "failed to collect skill names"
+while IFS= read -r c; do [ -n "$c" ] && err "$c"; done <<< "$collisions"
+
+# 8. Vendored pstack: adapter links and examples match the fork.
 if [ -d vendor/pstack/skills ]; then
-  own=$(find skills -name SKILL.md -not -path '*/deprecated/*' | xargs -n1 dirname | xargs -n1 basename | sort)
-  for n in $(comm -12 <(echo "$own") <(ls vendor/pstack/skills | sort)); do err "pstack skill $n collides with this repo; add it to RENAMES"; done
   cc_hits=$(rg -l 'In Claude Code, read \[the Claude Code adapter' vendor/pstack/skills || true)
   while IFS= read -r f; do [ -n "$f" ] && err "unadapted Claude Code opener in $f"; done <<< "$cc_hits"
   prefix_hits=$(rg -l 'pstack:` prefix, such as `/skill:|so `/poteto-mode` is `/skill:' vendor/pstack || true)
@@ -91,33 +106,12 @@ if [ -d vendor/pstack/skills ]; then
   done
 fi
 
-# 8. Vendored MeLlamoPablo/skills: no name collisions, no upstream AGENTS.md, UPSTREAM present, adapted update hint.
+# 9. Vendored MeLlamoPablo/skills: no upstream AGENTS.md, UPSTREAM present, adapted update hint.
 if [ -d vendor/mellamopablo/skills ]; then
-  own=$(find skills -name SKILL.md -not -path '*/deprecated/*' | xargs -n1 dirname | xargs -n1 basename | sort)
-  pstack_names=""
-  [ -d vendor/pstack/skills ] && pstack_names=$(ls vendor/pstack/skills | sort)
-  existing=$(printf '%s\n%s\n' "$own" "$pstack_names" | sed '/^$/d' | sort -u)
-  for n in $(comm -12 <(echo "$existing") <(ls vendor/mellamopablo/skills | sort)); do
-    err "mellamopablo skill $n collides with an existing skill"
-  done
   [ -e vendor/mellamopablo/AGENTS.md ] && err "vendor/mellamopablo/AGENTS.md should be excluded by sync-mellamopablo.sh"
   [ -f vendor/mellamopablo/UPSTREAM ] || err "vendor/mellamopablo/UPSTREAM missing"
   mp_hits=$(rg -l 'npx skills update( [a-z0-9-]+)? -g' vendor/mellamopablo || true)
   while IFS= read -r f; do [ -n "$f" ] && err "unadapted npx skills update hint in $f"; done <<< "$mp_hits"
-fi
-
-# 9. Vendored ui-diff: no name collisions against repo or other vendored skills.
-if [ -d vendor/ui-diff/skills ]; then
-  own=$(find skills -name SKILL.md -not -path '*/deprecated/*' | xargs -n1 dirname | xargs -n1 basename | sort)
-  pstack_names=""
-  mp_names=""
-  [ -d vendor/pstack/skills ] && pstack_names=$(ls vendor/pstack/skills | sort)
-  [ -d vendor/mellamopablo/skills ] && mp_names=$(ls vendor/mellamopablo/skills | sort)
-  existing=$(printf '%s\n%s\n%s\n' "$own" "$pstack_names" "$mp_names" | sed '/^$/d' | sort -u)
-  ui_diff_names=$(find vendor/ui-diff/skills -maxdepth 2 -name SKILL.md | xargs -n1 dirname | xargs -n1 basename | sort)
-  for n in $(comm -12 <(echo "$existing") <(echo "$ui_diff_names")); do
-    err "ui-diff skill $n collides with an existing skill"
-  done
 fi
 
 # 10. All repo SKILL.md frontmatter parses cleanly (upstream check-frontmatter.mjs).

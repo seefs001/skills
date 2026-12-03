@@ -35,12 +35,16 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 `vendor/ui-diff/` is a pinned Git submodule, linked locally and not shipped in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/ui-diff` before `scripts/link-skills.sh`.
 
+### Vendored vtrivedy/skills
+
+`vendor/vtrivedy/` is a pinned Git submodule of [`vtrivedy/skills`](https://github.com/vtrivedy/skills). Its skills (`eval-factory` and `theory-of-mind`) are linked locally and do not ship in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/vtrivedy` before `scripts/link-skills.sh`.
+
 ### Vendored MeLlamoPablo/skills
 
 `vendor/mellamopablo/` is a vendored copy of [`MeLlamoPablo/skills`](https://github.com/MeLlamoPablo/skills) (currently `summarize-pr`), linked locally and not shipped in the plugin. Sync it by hand, in the same session as every `upstream` (mattpocock/skills) sync:
 
 1. Run `scripts/sync-mellamopablo.sh` (pass `main` to upgrade; no argument re-syncs the commit pinned in `vendor/mellamopablo/UPSTREAM`). It replaces `vendor/mellamopablo/`, drops `.git`, `node_modules`, and upstream's `AGENTS.md` (which carries upstream-only auto-commit instructions), rewrites global `npx skills update` hints to `scripts/sync-mellamopablo.sh main`, and updates `vendor/mellamopablo/UPSTREAM`.
-2. Run `scripts/check-fork.sh`; it checks for skill name collisions against `skills/` and `vendor/pstack/skills/`, verifies `vendor/mellamopablo/AGENTS.md` is absent, checks `UPSTREAM`, and verifies the adapted update hint (alongside `vendor/ui-diff` collisions and `scripts/check-frontmatter.mjs`). Review `git diff vendor/mellamopablo`.
+2. Run `scripts/check-fork.sh`; it checks for duplicate names across repo-owned and vendored skills, verifies `vendor/mellamopablo/AGENTS.md` is absent, checks `UPSTREAM` and the adapted update hint, and runs `scripts/check-frontmatter.mjs`. Review `git diff vendor/mellamopablo`.
 3. If skills or behaviour change, update `skills/engineering/ask-matt/SKILL.md` and `docs/engineering/ask-matt.md`, and re-run `scripts/link-skills.sh` if skill names changed.
 
 ### Vendored pstack

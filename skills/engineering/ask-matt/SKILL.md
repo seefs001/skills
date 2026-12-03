@@ -98,6 +98,8 @@ Off the main flow entirely.
 
 - **`/perfect-docs`** (experimental, not shipped in the plugin): design or audit a library docs site. Use it to plan a quick start per mode, decide what belongs in Learn, Guides, or Reference, and check examples and export coverage against the source.
 - **`/ui-diff`** (local only): compare a frontend change against its base (routes, hover/focus/open states, recorded flows, or single components) with measured element changes, before/after screenshots, and highlighted pixel differences.
+- **`/eval-factory`** (local only): design and calibrate Harbor tasks to measure how well an agent performs a specific job.
+- **`/theory-of-mind`** (local only): make a handoff, document, or other output usable by someone who will not see the conversation that produced it.
 - **`/summarize-pr`** (local only): build a simplified HTML overview of a pull request (direction, shortened diffs, flow charts, decisions, open human review threads, and tests) so a reviewer can check the PR's direction without reading all of its code. Unlike `/pr`, which writes the PR description body itself, `/summarize-pr` produces a standalone review page.
 
 - **`/grill-me`**: the same relentless interview as `/grill-with-docs`, but **stateless**: it saves nothing locally and builds no `GLOSSARY.md`. Reach for it when you are **not working in a working directory** (sharpening a plan, a design, a piece of writing, anything with no repo under it). If you are in a working directory, use `/grill-with-docs` instead: it runs the same interview and leaves a paper trail, so it is strictly the better one.
