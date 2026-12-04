@@ -4,6 +4,8 @@ pstack skills use Cursor names. In Pi, read this file once per session, then map
 
 This file is local to this fork. Upstream ships only `claude-code.md`; keep this one in step with it on every sync.
 
+<!-- aligned-with claude-code.md 2a59bc80edf61649b22e05cfd07a25bc7f997994 -->
+
 ## Tools
 
 | Cursor | Pi |
@@ -12,6 +14,7 @@ This file is local to this fork. Upstream ships only `claude-code.md`; keep this
 | `AskQuestion` | Ask in plain text in your reply, with numbered options when the skill gives choices. |
 | Open a todolist, or copy steps into it | Keep the list in your reply and update it at each phase. |
 | Run another pstack skill (`/name` or "the **name** skill") | `read` `<pstack>/skills/<name>/SKILL.md` and follow it. When you tell the user to type it, write `/skill:<name>`. |
+| A `cursor-team-kit` skill, such as `/deslop`, `control-cli`, or `control-ui` | `read` `<pstack>/../cursor-team-kit/skills/<name>/SKILL.md` (in this repo, `vendor/cursor-team-kit/`) and follow it. `scripts/sync-pstack.sh` vendors every one pstack names. If it is not there, skip with the Cursor-only line below. |
 | `Grep`, `Glob`, `Read`, `Edit`, `Write`, `Bash` | `bash` with `rg` and `find`, `read`, `edit`, `write`, `bash`. Batch independent calls with `codemode`. |
 | Cursor's `/loop` (the wake mechanism of an autonomous run) | Skip with the Cursor-only line below. Pi has no built-in `/loop` wake command; run one explicit iteration at a time instead. |
 

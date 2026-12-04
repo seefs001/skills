@@ -60,7 +60,7 @@ for s in $(find skills/engineering skills/productivity skills/personal -name SKI
   grep -qF "/$n\`" skills/engineering/ask-matt/SKILL.md || err "ask-matt does not route to /$n"
 done
 
-# 5. Relative links in fork-owned markdown resolve (strictly read-only, no /tmp files).
+# 5. Relative links resolve in fork-owned markdown and in the vendored trees sync-pstack.sh rewrites (strictly read-only, no /tmp files).
 while IFS= read -r f; do
   dir=$(dirname "$f")
   while IFS= read -r link; do
@@ -68,7 +68,7 @@ while IFS= read -r f; do
     case "$link" in http*|/*) continue ;; esac
     [ -e "$dir/$link" ] || err "$f links missing $link"
   done < <(awk '/^ *```/{c=!c; next} !c' "$f" | sed -E 's/`[^`]*`//g' | grep -oE '\]\(\.{0,2}[^):#]*\.md' | sed 's/^](//')
-done < <(find skills global-agents README.md CLAUDE.md FORK-CHANGELOG.md -name '*.md' -not -path '*/deprecated/*')
+done < <(find skills global-agents README.md CLAUDE.md FORK-CHANGELOG.md $(ls -d vendor/pstack vendor/cursor-team-kit 2>/dev/null) -name '*.md' -not -path '*/deprecated/*')
 
 # 6. No em-dashes in fork prose (vendor/ and the upstream CHANGELOG are exempt).
 EM=$(printf '\342\200\224')
@@ -104,6 +104,32 @@ if [ -d vendor/pstack/skills ]; then
     grep -q 'docs/harness/dsh\.md' "$s" || err "$s opener does not link the DSH adapter"
     grep -q 'docs/harness/pi\.md' "$s" || err "$s opener does not link the Pi adapter"
   done
+  # Each fork adapter records the claude-code.md blob it covers, so an upstream
+  # change to claude-code.md fails here with the diff to port.
+  cc=vendor/pstack/docs/harness/claude-code.md
+  cc_blob=$(git hash-object "$cc")
+  for a in dsh pi; do
+    f=vendor/pstack/docs/harness/$a.md
+    [ -f "$f" ] || continue
+    aligned=$(sed -n 's/^<!-- aligned-with claude-code.md \([0-9a-f]*\) -->$/\1/p' "$f")
+    if [ -z "$aligned" ]; then
+      err "$f has no '<!-- aligned-with claude-code.md <blob> -->' line; check it covers every row of $cc, then add the line with $cc_blob"
+    elif [ "$aligned" != "$cc_blob" ]; then
+      err "$f covers an older $cc. Run 'git cat-file -p $aligned | diff -u - $cc', add or update a matching $a.md row (or a skip line) for each changed row, then set its aligned-with blob to $cc_blob"
+    fi
+  done
+  # Every rename in sync-pstack.sh is named where models look it up.
+  for n in $(sed -n 's/^RENAMES=(\(.*\))$/\1/p' scripts/sync-pstack.sh); do
+    for f in vendor/pstack/docs/harness/dsh.md vendor/pstack/docs/harness/pi.md skills/engineering/ask-matt/PSTACK.md; do
+      grep -qF "\`pstack-$n\`" "$f" || err "$f does not name \`pstack-$n\`; add it beside the other renamed skills"
+    done
+  done
+  # cursor-team-kit skills come from the same cursor/plugins commit as pstack.
+  tk_commit=$(sed -n 's/^commit: *//p' vendor/cursor-team-kit/UPSTREAM 2>/dev/null || true)
+  ps_commit=$(sed -n 's/^commit: *//p' vendor/pstack/UPSTREAM 2>/dev/null || true)
+  if [ -z "$tk_commit" ] || [ "$tk_commit" != "$ps_commit" ]; then
+    err "vendor/cursor-team-kit pin (${tk_commit:-missing}) differs from vendor/pstack (${ps_commit:-missing}); re-run scripts/sync-pstack.sh"
+  fi
 fi
 
 # 9. Vendored MeLlamoPablo/skills: no upstream AGENTS.md, UPSTREAM present, adapted update hint.

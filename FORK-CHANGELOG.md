@@ -21,6 +21,12 @@ Use this file for fork-only notes. The upstream package changelog remains in
 - Checked `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`): already current at `72199a8`, no changes.
 - Checked the `vendor/ui-diff` (`66454fb`) and `vendor/vtrivedy` (`0632695`) submodules: both match their remote `HEAD`.
 
+### Vendored cursor-team-kit skills and a scripted pstack sync
+
+- `scripts/sync-pstack.sh` now also vendors every `cursor-team-kit` skill pstack names (currently `deslop`, `control-cli`, and `control-ui`) from the same `cursor/plugins` commit into `vendor/cursor-team-kit/`, with its MIT `LICENSE`. poteto-mode's `/deslop` and `control-*` steps now run in DSH and Pi instead of being skipped. `scripts/link-skills.sh` links them, and both fork adapters gained a row that maps them.
+- `scripts/sync-pstack.sh` ends with a report against the committed tree: metadata-only or the changed paths, added and removed skills, and a `next:` list of the exact edits.
+- `scripts/check-fork.sh` now fails when `claude-code.md` no longer matches the blob in a fork adapter's `aligned-with` comment (and prints the diff to port), when the `cursor-team-kit` pin differs from pstack's, when a `RENAMES` entry is missing from either adapter or `PSTACK.md`, and on broken relative links inside both vendored trees. The manual pstack checklist in `CLAUDE.md` now holds only the routing judgment the scripts cannot make.
+
 ## 2026-12-03
 
 ### Upstream and vendored sync

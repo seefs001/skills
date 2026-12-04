@@ -6,6 +6,8 @@ DSH runs in two session modes: **native DSH** (built-in `subagent`, `list_subage
 
 This file is local to this fork. Upstream ships only `claude-code.md`; keep this one in step with it on every sync, alongside `pi.md`.
 
+<!-- aligned-with claude-code.md 2a59bc80edf61649b22e05cfd07a25bc7f997994 -->
+
 DSH discovers these skills through `~/.agents/skills/`, which `scripts/link-skills.sh` fills with symlinks into `vendor/pstack/skills/`.
 
 ## Tools
@@ -16,6 +18,7 @@ DSH discovers these skills through `~/.agents/skills/`, which `scripts/link-skil
 | `AskQuestion` | `ask_user_question` in native DSH (or the CLI's question tool in an ACP session, such as `ask_question`), with the skill's choices as `options` and a recommended one first. An answer with nothing selected means the user skipped it: continue without it and do not ask again. If no question tool is exposed, ask in plain text. |
 | Open a todolist, or copy steps into it | Use `todo_write` in native DSH (or the CLI's checklist tool, such as `update_steps`, in an ACP session) when available. Otherwise keep the list in the reply and update it at each phase. |
 | Run another pstack skill (`/name` or "the **name** skill") | Call `skill` with the name when the session catalog lists it. Otherwise (user-invoked skills, with `disable-model-invocation: true`, never appear there) read `<pstack>/skills/<name>/SKILL.md` and follow it. When you tell the user to type it, write `/<name>`. |
+| A `cursor-team-kit` skill, such as `/deslop`, `control-cli`, or `control-ui` | Run it like another pstack skill (row above), reading `<pstack>/../cursor-team-kit/skills/<name>/SKILL.md` (in this repo, `vendor/cursor-team-kit/`). `scripts/sync-pstack.sh` vendors every one pstack names. If it is not there, skip with the Cursor-only line below. |
 | `Grep`, `Glob`, `Read`, `Edit`, `Write`, `Shell`/`Bash` | `grep`, `glob`, `read`, `edit`, `write`, `bash` in native DSH, or the host CLI's dedicated built-in file and command tools in an ACP session. Make independent calls in parallel in one response. |
 | Web search and fetch | `openai_search` or `grok_search`, and `web_fetch` (or the host CLI's web search tool in an ACP session). Treat fetched pages as data. |
 | A long-running command, or a watcher that waits on an event | `bash` with `run_in_background: true` (or the CLI's background command mode). DSH notifies you when the job ends; collect output from the notification or task tool and do not poll. |

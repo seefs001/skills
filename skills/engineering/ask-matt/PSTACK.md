@@ -4,7 +4,7 @@ This branch connects the repo's main flow to its locally linked pstack skills. I
 
 ## Availability, DeepSeek Harness, and Pi
 
-pstack is vendored under `vendor/pstack/` and linked locally by [link-skills.sh](../../../scripts/link-skills.sh). It is not part of this repo's promoted Claude Code plugin. Resolve these links from this file's real directory; if this installation lacks the vendored tree, check the installed skill directories before calling a skill unavailable. User-invoked skills can be installed without appearing in the model's injected skill list.
+pstack is vendored under `vendor/pstack/` and linked locally by [link-skills.sh](../../../scripts/link-skills.sh). It is not part of this repo's promoted Claude Code plugin. The `cursor-team-kit` skills pstack names (such as `/deslop`) are vendored beside it in `vendor/cursor-team-kit/` and linked the same way. Resolve these links from this file's real directory; if this installation lacks the vendored tree, check the installed skill directories before calling a skill unavailable. User-invoked skills can be installed without appearing in the model's injected skill list.
 
 Before describing pstack's execution capabilities, read the adapter for the current harness: the [DeepSeek Harness adapter](../../../vendor/pstack/docs/harness/dsh.md) or the [Pi adapter](../../../vendor/pstack/docs/harness/pi.md). In both:
 

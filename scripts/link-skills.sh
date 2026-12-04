@@ -62,6 +62,7 @@ done
 
 VENDOR_SKILL_ROOTS=(
   "$REPO/vendor/pstack/skills"
+  "$REPO/vendor/cursor-team-kit/skills"
   "$REPO/vendor/mellamopablo/skills"
   "$REPO/vendor/ui-diff/skills"
   "$REPO/vendor/vtrivedy/skills"

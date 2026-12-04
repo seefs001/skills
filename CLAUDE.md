@@ -49,20 +49,13 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 ### Vendored pstack
 
-`vendor/pstack/` is upstream pstack's Claude Code tree (`cursor/plugins`, `harness/pstack/claude-code`), adapted for DeepSeek Harness (DSH) and Pi. Sync it by hand, in the same session as every `upstream` (mattpocock/skills) sync:
+`vendor/pstack/` is upstream pstack's Claude Code tree (`cursor/plugins`, `harness/pstack/claude-code`), adapted for DeepSeek Harness (DSH) and Pi. `vendor/cursor-team-kit/` holds the `cursor-team-kit` skills pstack names (such as `/deslop`), pinned to the same commit. Sync both by hand, in the same session as every `upstream` (mattpocock/skills) sync:
 
-1. Run `scripts/sync-pstack.sh`. It replaces `vendor/pstack/`, keeps the fork-owned adapters `docs/harness/dsh.md` and `docs/harness/pi.md`, renames colliding skills (`tdd` to `pstack-tdd`, `teach` to `pstack-teach`), and points every skill at both fork adapters instead of the Claude Code one.
-2. Run `scripts/check-fork.sh`; it checks the name collisions and leftover Claude Code openers below, plus the bucket rules above. Then review `git diff vendor/pstack`. Check that:
-   - no skill still opens with "In Claude Code, read the Claude Code adapter" (`rg -l 'In Claude Code, read \[the Claude Code adapter' vendor/pstack/skills` prints nothing; `poteto-help` mentions the adapter in its install notes, which is fine);
-   - no new skill name collides with one under `skills/` (compare `ls vendor/pstack/skills` with this repo's skill names). Add any collision to `RENAMES` in the script and re-run;
-   - `docs/harness/dsh.md` and `docs/harness/pi.md` each still cover every row of `docs/harness/claude-code.md`. When upstream adds a Cursor name, tool, or field, add the matching DSH and Pi rows by hand.
-3. Edit vendored files by hand only for adaptations the script cannot express, and move each repeatable one into the script so the next sync keeps it.
-4. If pstack content changes, complete the related integration updates in the same session. Replacing `vendor/pstack/` alone does not complete the sync:
-   - Read the changed skills, playbooks, and guide pages. Check them against `poteto-help`, `poteto-mode`, and both fork adapters. Update `skills/engineering/ask-matt/SKILL.md` and `skills/engineering/ask-matt/PSTACK.md` wherever entry points, names, behaviour, overlaps, or runtime limits have changed.
-   - Re-sync `docs/engineering/ask-matt.md` when its routing advice changes. Update the README summaries and `ask-matt/agents/openai.yaml` when their descriptions are affected. Keep the fork adapters and sync-script rewrites aligned as required by steps 2 and 3.
-   - Report what changed and which related files were updated. If no related edit is needed, explain why the existing routing, docs, and adapter still apply.
+1. Run `scripts/sync-pstack.sh main` (no argument re-syncs the pinned commit). It adapts both trees for DSH and Pi, then prints what changed and a `next:` list.
+2. Do every `next:` item in order. The list ends with `scripts/check-fork.sh`: run it until it prints `fork invariants ok`. Each `FAIL` line names the file and the fix, including the `claude-code.md` diff to port into the fork adapters `docs/harness/dsh.md` and `docs/harness/pi.md`.
+3. Never hand-edit a vendored file for an adaptation a script could make. Add the rewrite to `scripts/sync-pstack.sh` and re-run it, so the next sync keeps it.
 
-If only the source commit or version in `vendor/pstack/UPSTREAM` changes and the content is identical, report a metadata-only sync; do not force unrelated edits.
+The one judgment the scripts leave you: does the pstack change alter what `skills/engineering/ask-matt/PSTACK.md` or `docs/engineering/ask-matt.md` says? Edit them only for a new overlap with a skill under `skills/`, a removed or renamed route, or a changed runtime limit. Otherwise `poteto-help` already maps the change, so edit nothing and say why in the `FORK-CHANGELOG.md` entry. Update the README summaries and `ask-matt/agents/openai.yaml` only when their descriptions are affected.
 
 Vendored skills sit outside the bucket rules above (no individual README entries, plugin.json entries, or docs pages). `ask-matt` routes into pstack through its [pstack branch](./skills/engineering/ask-matt/PSTACK.md); `poteto-help` owns the detailed pstack map. `scripts/link-skills.sh` links them locally and skips any name this repo already owns.
 
