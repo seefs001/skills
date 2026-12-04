@@ -6,6 +6,21 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-04
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `58af1d7`: `code-review` now reviews uncommitted work too (#1532), `implement-spec` comments the review reports on the PR (#1537), and `setup-matt-pocock-skills` points GitLab repos at `pr` for merge requests and stops listing the skills that read its config (#1530, #1535).
+  - Resolved the conflict in `docs/engineering/code-review.md` by taking upstream's answer: the skill now sees staged, unstaged, and untracked changes, so the fork's "commit first" advice no longer applies.
+  - Resolved the conflict in `docs/engineering/implement.md` by keeping the fork's question (`implement` does not run `code-review` in this fork) and dropping its stale reason that `code-review` could only see committed work.
+  - The fork's remaining edits to `code-review` (separate review phase, background sub-agents, and the no-recursion line in both briefs) still match fork behaviour and stay.
+- Synced `vendor/pstack/` (`scripts/sync-pstack.sh main`) from `ee0b0d8` (`0.15.50`) to `aa9d1df` (`0.15.51`):
+  - New user-invoked `no-prose` skill audits agent-facing docs, rules, and skills, encodes enforceable claims as checks, and prunes the rest by blinded ablation. `poteto-help`, the pstack README, and `docs/guide/09-make-it-yours.md` gained matching entries, and the recipes now list `/reframe`.
+  - The Eval playbook now preregisters variants and thresholds, pairs each variant with a control arm, runs `k >= 2` trials when variance could flip the verdict, swaps A/B order against position bias, and grades deterministically before any judge.
+  - Added a `no-prose` row to the overlap table in `skills/engineering/ask-matt/PSTACK.md` (against `retro` and `writing-for-agents`) and to the route table in `docs/engineering/ask-matt.md`, and extended the cross-vendor judge limit to `no-prose`'s ablation in both. No name collision, no new Cursor names in `claude-code.md`, so both fork harness adapters (`dsh.md`, `pi.md`) and `scripts/sync-pstack.sh` need no change.
+- Checked `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`): already current at `72199a8`, no changes.
+- Checked the `vendor/ui-diff` (`66454fb`) and `vendor/vtrivedy` (`0632695`) submodules: both match their remote `HEAD`.
+
 ## 2026-12-03
 
 ### Upstream and vendored sync

@@ -62,7 +62,7 @@ Not built in. It commits straight to the current branch. Several people find thi
 
 **Does it run `code-review` when it finishes?**
 
-No. Review is a separate, optional phase. `implement` commits first and stops, so [code-review](https://aihero.dev/skills-code-review) can see the resulting diff. When you want a review, run it in a fresh session against the point you branched from; the reviewing agent then starts without the assumptions that shaped the implementation.
+No. Review is a separate, optional phase: `implement` commits and stops. When you want a review, run [code-review](https://aihero.dev/skills-code-review) in a fresh session against the point you branched from. The reviewing agent then starts without the assumptions that shaped the implementation, which is also why that skill runs its two axes in separate sub-agents.
 
 **One ticket burned 150k tokens. Am I using it wrong?**
 
