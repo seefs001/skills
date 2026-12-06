@@ -6,6 +6,21 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-06
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `c31e169` (14 commits from `58af1d7`).
+  - `implement` fetches a ticket's spec along with the ticket (#1548).
+  - `implement-spec` delegates all hands-on work, including debugging (#1556), and rewrites the PR body before marking it ready (#1546).
+  - `domain-modeling` and `setup-matt-pocock-skills` frame `GLOSSARY-MAP.md` around bounded contexts instead of monorepo signals (#1550, #1551, #1552).
+  - `grilling` drops the non-blocking subagent exploration wording (#1553), `handoff` dates the document and warns that claims may be stale (#1554), `improve-codebase-architecture` loads `domain-modeling` before grilling (#1539), `prototype` cuts branch summaries (#1545), `wayfinder` lets `prototype` define prototype tickets (#1549), `retro` scopes the style guide to steering files (#1547), `wizard` guards `tput dim` (#1540), and `scripts/check-frontmatter.mjs` builds the repo path with `fileURLToPath` (#1562).
+  - Resolved the single conflict in `docs/engineering/implement.md` by taking upstream's "Read the ticket and its spec, if it has one" wording and keeping the fork's `state-modeling` step beside it.
+  - Upstream landed the fork's `fileURLToPath` fix in `scripts/check-frontmatter.mjs`. The fork's remaining edits on upstream-owned files still match fork behaviour and stay.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `aa9d1df` (`0.15.51`) to `ab87fbc` (`0.15.51`). Metadata-only sync. Content is unchanged, so routing, docs, and adapters still apply.
+- Checked `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`). Already current at `72199a8`, with no changes.
+- Checked submodules. `vendor/vtrivedy` (`0632695`) matches its remote `HEAD`. `vendor/ui-diff` (`66454fb`) could not be fetched because `https://github.com/imuratalpay/ui-diff.git` returned `Repository not found`, so it stays unchanged.
+
 ## 2026-12-04
 
 ### Upstream and vendored sync
