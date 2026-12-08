@@ -9,6 +9,8 @@ set -euo pipefail
 # each agent harness:
 #   - ~/.claude/skills: Claude Code
 #   - ~/.agents/skills: Codex and other Agent Skills-compatible harnesses
+# Also links vendored pstack harness adapters into ~/.{claude,agents}/docs/harness
+# so relative links like ../../docs/harness/dsh.md resolve from symlinked skills.
 # Each entry is a symlink into this repo. Use `git pull --recurse-submodules`
 # to update installed skills, including initialized submodules.
 
@@ -120,3 +122,29 @@ for DEST in "${DESTS[@]}"; do
     echo "linked $name -> $src ($DEST)"
   done
 done
+
+# Expose vendored pstack harness adapters alongside symlinked skills so
+# relative links such as ../../docs/harness/dsh.md resolve cleanly.
+HARNESS_SRC="$REPO/vendor/pstack/docs/harness"
+if [ -d "$HARNESS_SRC" ]; then
+  for HARNESS_PARENT in "$HOME/.claude/docs" "$HOME/.agents/docs"; do
+    resolved="$(canonical_existing_path "$HARNESS_PARENT")"
+    case "$resolved" in
+      "$REPO"|"$REPO"/*)
+        echo "error: $HARNESS_PARENT resolves into this repo ($resolved)." >&2
+        echo "Remove the symlink into this repo and re-run; the script will recreate it as a real dir." >&2
+        exit 1
+        ;;
+    esac
+
+    mkdir -p "$HARNESS_PARENT"
+    target="$HARNESS_PARENT/harness"
+
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+      rm -rf "$target"
+    fi
+
+    ln -sfn "$HARNESS_SRC" "$target"
+    echo "linked harness -> $HARNESS_SRC ($HARNESS_PARENT)"
+  done
+fi

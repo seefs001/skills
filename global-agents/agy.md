@@ -57,6 +57,7 @@
 - 做界面与交互时，优先对齐宿主原生控件与视觉语义，按用户心智模型表达，不暴露后端/实现术语，不把配置项平铺堆砌；可枚举项优先下拉或选择而非手填；高频交互一步直达，兼顾窄屏与多态展示（空态隐藏、单项直显、多项折叠）。
 - 完成检索闭环再回答。已知目标直接查询；独立读取、搜索和命令一次并行发起只读工具调用；有依赖时顺序执行。
 - 小改动读相关文件和直接调用方，契约变化再扩搜。已读取或注入的内容仍在上下文且未变化时直接复用。
+- 连续 5 步只读探索仍未改动文件或给出答复时，输出 2 行状态检查点，写明当前假设与下一步。
 - 派发子代理时：若当前处于 DSH ACP 会话且提供 `dsh_agents` MCP 工具，优先用 `dsh_agents`（`spawn_agent`、`send_message`、`list_agents`、`read_agent_result`、`interrupt_agent`，可先调 `list_providers` 查引擎），不用内置 `invoke_subagent`、`swarm` 或 `run_workflow`；独立运行时按需使用 Antigravity 内置的 `invoke_subagent`（显式要求时再使用 `run_workflow` 或 `swarm`），且每个子代理从全新上下文启动。
 - GitHub 用 `gh`，减少调用频次。
 - 依赖安装默认用 bun，其次 pnpm；项目明确指定时遵循项目约定。执行项目现有脚本使用原生执行器，允许 `npm run`；不为更换执行器触发依赖安装。
@@ -78,7 +79,7 @@
 
 ## 记忆
 
-- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
+- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理）；当前 Antigravity 端点调用原生 `nowledge-mem` MCP 时省略 `host_agent_id` 和 `space_id`，避免触发 `exact_space_selector_not_supported`（待后端迁移完成后恢复）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
 - **主动检索**：进入方案设计、架构或规则决策、跨项目/老问题排查、环境与工具排障，或涉及个人偏好与历史约定的非平凡任务时，在开工检索阶段与读文件并行执行一次 `memory_search`（`limit: 5`，按项目名、模块、报错或决策关键词检索，不局限于固定标签；需要完整背景时再补 `thread_search` 或 `get_memory_by_id`）。纯局部字面改动或本轮自动 recall 已足够时可跳过。
 - **事实核对**：记忆只提供背景、决策依据和踩坑线索；版本、价格、权限、路径、线上与本机状态必须现场核对。
 - **主动沉淀**：以下四类高价值信息产生后，先 `memory_search` 去重，再用 `memory_add` / `memory_update` 写入精炼的原子记忆（不存常规寒暄、一次性过程或草稿）：

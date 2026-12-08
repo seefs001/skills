@@ -89,6 +89,60 @@ find "$STAGING" -name '*.md' -not -path "*/docs/harness/*" -print0 |
 # README's command table starts lines with "<skill>:". Only that file has it.
 NAMES="$names_re" perl -pi -e 'BEGIN { $n = $ENV{NAMES} } s{^($n):(\s+)}{pstack-$1:$2}' "$STAGING/README.md"
 
+# Fork overrides for poteto-mode: DSH/pi-preset clarity, lean principle loading,
+# small-task exemption, 5-step read-only checkpoint, and global confirmation gates.
+perl -0777 -i - "$STAGING/skills/poteto-mode/SKILL.md" <<'PERL'
+use strict;
+use warnings;
+while (<>) {
+  s{\QRead your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) or [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.\E}{Read your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset, and read `~/.dsh/pstack-models.md` for role models) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.}
+    or die "poteto-mode/SKILL.md: harness opener rewrite failed\n";
+  s{\QCite only principles whose leaf SKILL.md you read this session.\E}{Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed.}
+    or die "poteto-mode/SKILL.md: non-negotiables principle citation rewrite failed\n";
+  s{\Q- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.\E}{- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.\n- Small-task exemption → single-file edits or local changes within <=15 steps run directly on the main thread without mandatory subagents or heavy playbook scaffolding.\n- Read-only exploration checkpoint → after 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with current hypothesis and next step.}
+    or die "poteto-mode/SKILL.md: non-negotiables triggers rewrite failed\n";
+  s{\QRead the leaf skill in full for any principle you apply.\E}{Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed.}
+    or die "poteto-mode/SKILL.md: principles leaf-reading rewrite failed\n";
+  s{\Q**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.\E}{**Global confirmation gates take precedence.** User global rules (Git writes, external writes, browser verification auth, irreversible deletions, and unsolicited unit tests or test-file edits) always override this section and every playbook.\n\n**Just do it (within global gates).** Use any read-only or reversible MCP tool within scope without asking; pause for every action gated by the user's global rules.}
+    or die "poteto-mode/SKILL.md: autonomy precedence rewrite failed\n";
+  s{\Q`/setup-pstack` writes `~/.cursor/rules/pstack-models.mdc`,\E}{`/setup-pstack` writes `~/.dsh/pstack-models.md` in DSH (`~/.cursor/rules/pstack-models.mdc` in Cursor),}
+    or die "poteto-mode/SKILL.md: pstack-models path rewrite failed\n";
+  s{\QMatch the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.\E}{Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill. Single-file edits or local changes within <=15 steps are exempt and run directly on the main thread without mandatory subagents or heavy playbook scaffolding.}
+    or die "poteto-mode/SKILL.md: playbooks small-task rewrite failed\n";
+  print;
+}
+PERL
+
+perl -0777 -i - "$STAGING/skills/poteto-mode/worker.md" <<'PERL'
+use strict;
+use warnings;
+while (<>) {
+  s{\Q- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.\E}{- Follow the user's global confirmation gates (Git writes, external writes, browser auth, irreversible actions, and unsolicited test edits); never silently bypass them. Make any other reversible choice within scope, then say what you chose and why.\n- After 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with current hypothesis and next step.}
+    or die "poteto-mode/worker.md: confirmation gate rewrite failed\n";
+  print;
+}
+PERL
+
+perl -0777 -i - "$STAGING/skills/poteto-mode/playbooks/feature.md" <<'PERL'
+use strict;
+use warnings;
+while (<>) {
+  s{\Q**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.\E}{**You own the design. Plan, review, verify.** Delegate implementation on multi-file or >15-step work; single-file or <=15-step local edits run directly on the main thread without mandatory subagents or heavy scaffolding. Stay in the lead.}
+    or die "poteto-mode/playbooks/feature.md: lead small-task rewrite failed\n";
+  s{\QMandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved).\E}{Mandatory for multi-file or >15-step work (single-file or <=15-step local edits are exempt and run directly on the main thread); for larger work, Laziness Protocol does not override delegation (the gain is review separation, not lines saved).}
+    or die "poteto-mode/playbooks/feature.md: delegation exemption rewrite failed\n";
+  s{\QCommit liberally.\E}{Keep work in a clean local diff; only commit when the user requests it (respect the user's Git confirmation boundary).}
+    or die "poteto-mode/playbooks/feature.md: commit boundary rewrite failed\n";
+  s{\Q6. Rebase into small, ordered commits. Stack follow-ups.
+   Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.\E}{6. When the user requests commits, organize changes into small, ordered commits (only rebase or rewrite history with explicit user confirmation). Stack follow-ups.
+   Use the **sequence-verifiable-units** principle skill, building and verifying each small unit before the next (committing only when requested).}
+    or die "poteto-mode/playbooks/feature.md: step 6 commit boundary rewrite failed\n";
+  s{\Q8. Run **Opening a PR**.\E}{8. Only when the user asks to open a PR, run **Opening a PR**.}
+    or die "poteto-mode/playbooks/feature.md: step 8 PR boundary rewrite failed\n";
+  print;
+}
+PERL
+
 # cursor-team-kit skills that pstack names in backticks (`deslop`, `/deslop`).
 # Vendoring them lets those steps run in DSH and Pi instead of being skipped.
 mkdir -p "$TK_STAGING/skills"

@@ -1,5 +1,7 @@
 # pstack in DeepSeek Harness
 
+> **DSH always uses this file (`dsh.md`), including when running the `pi` preset.** Never load `pi.md` inside DSH. For per-role subagent models, always read `~/.dsh/pstack-models.md` (never `~/.cursor/rules/pstack-models.mdc`).
+
 pstack skills use Cursor names. In DeepSeek Harness (DSH), read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/` (in this repo, `vendor/pstack/`). If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
 DSH runs in two session modes: **native DSH** (built-in `subagent`, `list_subagent_models`, `ask_user_question`, `todo_write`, `create_goal`) and **ACP CLI hosted in DSH** (exposes `dsh_agents` MCP tools such as `list_providers` and `spawn_agent`, alongside the CLI's own built-in file, shell, and prompt tools). Use the matching column or note below for your current session.
@@ -8,7 +10,14 @@ This file is local to this fork. Upstream ships only `claude-code.md`; keep this
 
 <!-- aligned-with claude-code.md 2a59bc80edf61649b22e05cfd07a25bc7f997994 -->
 
-DSH discovers these skills through `~/.agents/skills/`, which `scripts/link-skills.sh` fills with symlinks into `vendor/pstack/skills/`.
+DSH discovers these skills through `~/.agents/skills/`, and `scripts/link-skills.sh` also links `~/.agents/docs/harness` to `vendor/pstack/docs/harness` so relative adapter links resolve cleanly.
+
+## Precedence and DSH runtime rules
+
+- **User global confirmation gates outrank every pstack playbook.** Global rules (`~/.dsh/AGENTS.md` and the host CLI's global rules) always override pstack directives such as `Commit liberally`, `Just do it`, and `worker.md` no-question rules. Never bypass confirmation gates for Git writes (commit, push, merge, rebase, reset, stash, deleting branches), external writes (PRs, issues, comments, deploys, messages), browser verification authorization, irreversible deletions, or the rule against unsolicited unit tests and test-file edits.
+- **Small-task exemption.** Single-file edits or local changes that fit within `<=15` steps run directly on the main thread without mandatory subagent fan-out, `arena` bakeoffs, or heavy playbook scaffolding (such as throughput checkpoints or multi-phase ceremonies).
+- **Lean principle loading.** Do not read every leaf `principle-*.md` file at Turn 1 when the inline summary in `poteto-mode/SKILL.md` is sufficient. Open a leaf `principle-*/SKILL.md` only when you genuinely need its detailed checklist (avoids ~30 KB and ~25s Turn-1 startup overhead).
+- **5-step read-only exploration checkpoint.** After 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with your current hypothesis and next step.
 
 ## Tools
 

@@ -1,3 +1,5 @@
 # Deprecated
 
-Skills I no longer use. This bucket is currently empty: a retired skill is deleted, and the changeset that removes it names whatever replaced it.
+Skills no longer used and excluded from `scripts/link-skills.sh` and the plugin.
+
+- **[seefs-mode](./seefs-mode/SKILL.md)**: Retired personal working mode; superseded by `global-agents/` rules and the leaner `/poteto-mode` setup.
