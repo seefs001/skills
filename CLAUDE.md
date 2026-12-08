@@ -37,7 +37,7 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 ### Vendored vtrivedy/skills
 
-`vendor/vtrivedy/` is a pinned Git submodule of [`vtrivedy/skills`](https://github.com/vtrivedy/skills). Its skills (`eval-factory` and `theory-of-mind`) are linked locally and do not ship in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/vtrivedy` before `scripts/link-skills.sh`.
+`vendor/vtrivedy/` is a pinned Git submodule of [`vtrivedy/skills`](https://github.com/vtrivedy/skills). Its skills (`eval-factory`, `research-depth`, `research-figures`, `research-writing`, and `theory-of-mind`) are linked locally and do not ship in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/vtrivedy` before `scripts/link-skills.sh`.
 
 ### Vendored MeLlamoPablo/skills
 

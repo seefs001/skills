@@ -6,6 +6,21 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-08
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `b2fb441` (4 commits from `c31e169`), cleanly with no conflicts.
+  - `teach` removes the orphaned `GLOSSARY-FORMAT.md` and its stale reference in `LEARNING-RECORD-FORMAT.md` (#1565).
+  - `setup-matt-pocock-skills` drops "and don't raise it" from the PR-request-surface line to avoid Snyk prompt-injection false positives on skills.sh (#1566).
+  - `.out-of-scope/harness-name-collisions.md`, `docs/engineering/code-review.md`, and `docs/productivity/teach.md` recommend `"disableBundledSkills": true` in Claude Code for harness name collisions (#1567).
+  - `setup-ts-deep-modules` enables `tsPreCompilationDeps: true` to catch type-only deep imports, ignores type-only cycles, and explains 0-module runs in its verify step (#1568).
+  - The fork's existing edits in `docs/engineering/code-review.md` (separate review phase, background execution, and no-recursion guard) still match fork behaviour and stay.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `ab87fbc` (`0.15.51`) to `ecaecf2` (`0.15.51`). Metadata-only sync. Content is unchanged, so routing, docs, and adapters still apply.
+- Checked `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`). Already current at `72199a8`, with no changes.
+- Upgraded `vendor/vtrivedy` submodule from `0632695` to `0bfbf8c`, adding `research-depth`, `research-figures`, and `research-writing`. Updated `CLAUDE.md`, `skills/engineering/ask-matt/SKILL.md`, and `docs/engineering/ask-matt.md`, and re-ran `scripts/link-skills.sh`.
+- Checked `vendor/ui-diff` (`66454fb`). `https://github.com/imuratalpay/ui-diff.git` still returns `Repository not found`, so it stays unchanged.
+
 ## 2026-12-06
 
 ### Upstream and vendored sync

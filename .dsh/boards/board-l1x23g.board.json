@@ -1,0 +1,42 @@
+{
+  "schema": "dsh-board/v1",
+  "version": 1,
+  "title": "拉取上游合并推送 · Board",
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "tpl_link",
+      "type": "arrow",
+      "x": 360,
+      "y": 140,
+      "w": 96,
+      "h": 8,
+      "zIndex": 2,
+      "color": "slate",
+      "points": [
+        [
+          360,
+          140
+        ],
+        [
+          456,
+          140
+        ]
+      ],
+      "strokeWidth": 2.5,
+      "fromBinding": {
+        "nodeId": "tpl_step1",
+        "anchor": "auto"
+      },
+      "toBinding": {
+        "nodeId": "tpl_step2",
+        "anchor": "auto"
+      }
+    }
+  ],
+  "updatedAt": 1796360814653
+}
