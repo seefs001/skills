@@ -25,7 +25,7 @@ DSH discovers these skills through `~/.agents/skills/`, and `scripts/link-skills
 | --- | --- |
 | `Task`, a subagent | Start each worker with a fresh context window and paste the brief in. In native DSH, call `subagent` (never `subagent_fork`). In an ACP session hosted in DSH, call `dsh_agents` `spawn_agent` (never CLI-native `invoke_subagent`, `Agent`, `Task`, `swarm`, or `run_workflow`). Start independent workers in one message. |
 | `AskQuestion` | `ask_user_question` in native DSH (or the CLI's question tool in an ACP session, such as `ask_question`), with the skill's choices as `options` and a recommended one first. An answer with nothing selected means the user skipped it: continue without it and do not ask again. If no question tool is exposed, ask in plain text. |
-| Open a todolist, or copy steps into it | Use `todo_write` in native DSH (or the CLI's checklist tool, such as `update_steps`, in an ACP session) when available. Otherwise keep the list in the reply and update it at each phase. |
+| Open a todolist, or copy steps into it | Skip for short/routine tasks (<=10 steps). Only use `todo_write` (native DSH) or `update_steps` (ACP) on long multi-phase runs, always in parallel with substantive tool calls; never spend a solo or trailing turn just to mark items `done`. |
 | Run another pstack skill (`/name` or "the **name** skill") | Call `skill` with the name when the session catalog lists it. Otherwise (user-invoked skills, with `disable-model-invocation: true`, never appear there) read `<pstack>/skills/<name>/SKILL.md` and follow it. When you tell the user to type it, write `/<name>`. |
 | A `cursor-team-kit` skill, such as `/deslop`, `control-cli`, or `control-ui` | Run it like another pstack skill (row above), reading `<pstack>/../cursor-team-kit/skills/<name>/SKILL.md` (in this repo, `vendor/cursor-team-kit/`). `scripts/sync-pstack.sh` vendors every one pstack names. If it is not there, skip with the Cursor-only line below. |
 | `Grep`, `Glob`, `Read`, `Edit`, `Write`, `Shell`/`Bash` | `grep`, `glob`, `read`, `edit`, `write`, `bash` in native DSH, or the host CLI's dedicated built-in file and command tools in an ACP session. Make independent calls in parallel in one response. |
@@ -35,7 +35,7 @@ DSH discovers these skills through `~/.agents/skills/`, and `scripts/link-skills
 
 ## Subagent fields
 
-These apply only when a worker runs through native `subagent` or ACP `dsh_agents` `spawn_agent`. When you do the work yourself, drop them all. For a poteto-mode kickoff, keep its `worker.md` first line and include the applicable user rules in the brief. The worker file grants no permissions beyond those rules.
+These apply only when a worker runs through native `subagent` or ACP `dsh_agents` `spawn_agent`. When you do the work yourself, drop them all. For a poteto-mode kickoff, inline the 3 core worker guardrails and applicable user rules directly in the brief instead of forcing a cold-start `Read worker.md` turn (reference `worker.md` only when opening a PR). The worker file grants no permissions beyond those rules.
 
 | Cursor | DSH (`subagent` / ACP `dsh_agents` `spawn_agent`) |
 | --- | --- |

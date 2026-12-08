@@ -24,7 +24,7 @@
 - 不可恢复的删除或覆盖：未受版本控制的文件、数据库、卷、远程主机数据。
 - 全局环境变更：全局依赖、全局配置、重启服务、处理密钥。
 
-确认前先完成原任务范围内、无需另行确认的可回滚部分，让用户批准一个具体结果。需求有多种理解时，保留未要求改变的行为，类比只迁移用户点名的特性；只有会造成不可逆差异或大量返工时才提问，其余合理推断并继续，在结果中说明假设。
+确认前先完成原任务范围内、无需另行确认的可回滚部分，让用户批准一个具体结果。同一任务含多项待确认动作（如改动后验证与本地提交、重启与浏览器检查）时，合并到任务末做一次总批复；若用户在低风险特性/修复分支或当前任务中明确授予单次组合授权（如"改动 + 验证 + 本地提交"），在授权范围内连续执行完并统一汇报，不再逐项停顿握手。需求有多种理解时，保留未要求改变的行为，类比只迁移用户点名的特性；只有会造成不可逆差异或大量返工时才提问，其余合理推断并继续，在结果中说明假设。
 
 ### 验证授权
 
@@ -55,7 +55,12 @@
 - 相关改动成批验证，typecheck 和 lint 限受影响文件、workspace；纯文档只查格式和差异。长采样先短跑，确认客户端、构建、焦点和导航。交付区分已验证、推断和未验证项，局部通过不代表功能正常；多子项任务交付前逐项核对原清单，有遗留项必须在结论首行明示，不得宣称已完成。
 - 涉及外部 API、协议字段、第三方工具行为或 issue 根因时，先核对一手官方文档、源码或最小复现，不凭 issue 描述或记忆猜测直接动手。修 bug 必须追溯根因并顺手排查同仓同类调用，不做表层兜底。
 - 做界面与交互时，优先对齐宿主原生控件与视觉语义，按用户心智模型表达，UI/UX 文案必须不言自明，不暴露后端/实现术语，不把配置项平铺堆砌；可枚举项优先下拉或选择而非手填；高频交互一步直达，兼顾窄屏与多态展示（空态隐藏、单项直显、多项折叠）。
-- 完成检索闭环再回答。已知目标直接查询；独立读取、搜索和命令一次并行发起只读工具调用；有依赖时顺序执行。
+- 完成检索闭环再回答。已知目标直接查询；独立读取、搜索和命令一次并行发起只读工具调用（在 DSH 中做日常多文件批查/批改时优先用带 `codemode` 的原生 DSH 会话或派原生子代理，避免无 `codemode` 的 ACP 单步往返）；有依赖时顺序执行。
+- 严格控制回合数，消灭空转请求：
+  - **清单工具**：非超长多阶段任务（<=10 步或常规修改）一律不调用 `todo_write` / `update_steps`；确需使用时只能与实质工具同轮并行，严禁在收尾前单发一轮只为把最后一项标 `done`。
+  - **看板同步搭便车**：更新绑定任务卡（`tasks/*.md`）必须与最后一次实质工具调用同轮并行发出，严禁为写卡或检查 `*.error.json` 单开一轮。
+  - **合并读写与验证**：零碎只读（`rg`/`fd`/`ls`/`wc`/`git status`/`git diff`）合并为单次批量命令并内联截断过滤，避免输出超长落盘后再补读 `.system_generated/steps/*/output.txt`；同一会话不重复整文件读未变更文件；同一文件多处修改一次 `Edits` 提交，超过 150 行的结构化重构或跨文件批改用一次性 `node`/`python`（AST/codemod）脚本执行；所有改动收口后再跑 1 次验证，不中途反复跑全量检查。
+  - **不读静态 MCP Schema**：高频 MCP 工具（`dsh_agents`、`dsh_mcp`、`nowledge-mem`）按已知参数直接调用，禁止先 `read_file` 读 `mcp/*.json`（仅在缺参报错或生僻工具时查 schema）。
 - 小改动读相关文件和直接调用方，契约变化再扩搜。已读取或注入的内容仍在上下文且未变化时直接复用。
 - 连续 5 步只读探索仍未改动文件或给出答复时，输出 2 行状态检查点，写明当前假设与下一步。
 - 派发子代理时：若当前处于 DSH ACP 会话且提供 `dsh_agents` MCP 工具，优先用 `dsh_agents`（`spawn_agent`、`send_message`、`list_agents`、`read_agent_result`、`interrupt_agent`，可先调 `list_providers` 查引擎），不用内置 `invoke_subagent`、`swarm` 或 `run_workflow`；独立运行时按需使用 Antigravity 内置的 `invoke_subagent`（显式要求时再使用 `run_workflow` 或 `swarm`），且每个子代理从全新上下文启动。
@@ -79,7 +84,7 @@
 
 ## 记忆
 
-- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理）；当前 Antigravity 端点调用原生 `nowledge-mem` MCP 时省略 `host_agent_id` 和 `space_id`，避免触发 `exact_space_selector_not_supported`（待后端迁移完成后恢复）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
+- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理，也不先读 `mcp/*.json`）：`memory_search({query?, limit?, filter_labels?, mode?})`、`memory_add({content, title?, labels?, importance?, unit_type?, claim_status?, id?})`、`memory_update({memory_id, content?, title?, labels?, importance?, expected_revision?})`、`get_memory_by_id({memory_id})`、`thread_search({query?, limit?})`、`thread_fetch_messages({thread_id, limit?, offset?})`；当前 Antigravity 端点调用原生 `nowledge-mem` MCP 时省略 `host_agent_id` 和 `space_id`，避免触发 `exact_space_selector_not_supported`（待后端迁移完成后恢复）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
 - **主动检索**：进入方案设计、架构或规则决策、跨项目/老问题排查、环境与工具排障，或涉及个人偏好与历史约定的非平凡任务时，在开工检索阶段与读文件并行执行一次 `memory_search`（`limit: 5`，按项目名、模块、报错或决策关键词检索，不局限于固定标签；需要完整背景时再补 `thread_search` 或 `get_memory_by_id`）。纯局部字面改动或本轮自动 recall 已足够时可跳过。
 - **事实核对**：记忆只提供背景、决策依据和踩坑线索；版本、价格、权限、路径、线上与本机状态必须现场核对。
 - **主动沉淀**：以下四类高价值信息产生后，先 `memory_search` 去重，再用 `memory_add` / `memory_update` 写入精炼的原子记忆（不存常规寒暄、一次性过程或草稿）：
