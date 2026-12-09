@@ -6,6 +6,18 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-09
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `1fffdf0` (2 commits from `b2fb441`), cleanly with no conflicts.
+  - `.claude-plugin/marketplace.json` declares `version: "1.3.2"` and `scripts/sync-plugin-version.mjs` keeps both `plugin.json` and `marketplace.json` in sync on release (#1571).
+  - `grilling` specifies that a session is done only after every fact is looked up (#1574).
+  - No fork edits conflicted with or needed changes for these commits.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `ecaecf2` (`0.15.51`) to `e8c120c` (`0.15.51`). Upstream content under `harness/pstack/claude-code` and `cursor-team-kit` is unchanged (metadata-only sync), so routing, docs, and adapters still apply. Moved the three `poteto-mode` fork adaptations from `8690a15` (inline worker guardrails in `SKILL.md` and `worker.md`, and skip-todolist guidance in `SKILL.md`) into `scripts/sync-pstack.sh` so syncs keep them automatically.
+- Synced `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`) from `72199a8` to `f96531f` (`summarize-pr-tree: 098a0db`). `summarize-pr` now instructs agents to always put the summary link in the PR description (never in a comment) and permits posting on another author's PR when requested. No `ask-matt` routing or docs change needed.
+- Checked `vendor/vtrivedy` (`0bfbf8c`, already up to date with `origin/HEAD`) and `vendor/ui-diff` (`66454fb`, remote still returns `Repository not found`, unchanged).
+
 ## 2026-12-08
 
 ### Upstream and vendored sync

@@ -90,7 +90,8 @@ find "$STAGING" -name '*.md' -not -path "*/docs/harness/*" -print0 |
 NAMES="$names_re" perl -pi -e 'BEGIN { $n = $ENV{NAMES} } s{^($n):(\s+)}{pstack-$1:$2}' "$STAGING/README.md"
 
 # Fork overrides for poteto-mode: DSH/pi-preset clarity, lean principle loading,
-# small-task exemption, 5-step read-only checkpoint, and global confirmation gates.
+# small-task exemption, 5-step read-only checkpoint, inline worker guardrails,
+# todolist hygiene, and global confirmation gates.
 perl -0777 -i - "$STAGING/skills/poteto-mode/SKILL.md" <<'PERL'
 use strict;
 use warnings;
@@ -101,13 +102,15 @@ while (<>) {
     or die "poteto-mode/SKILL.md: non-negotiables principle citation rewrite failed\n";
   s{\Q- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.\E}{- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.\n- Small-task exemption → single-file edits or local changes within <=15 steps run directly on the main thread without mandatory subagents or heavy playbook scaffolding.\n- Read-only exploration checkpoint → after 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with current hypothesis and next step.}
     or die "poteto-mode/SKILL.md: non-negotiables triggers rewrite failed\n";
+  s{\Q- Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.\E}{- Starting any agent, whether a Task subagent or a Project worker → inline the 3 core operator guardrails directly into the kickoff instead of forcing a cold-start `Read worker.md` turn: (1) the kickoff bar is the whole bar (add no extra check/gate/sign-off), (2) obey user global confirmation gates (Git/external writes, browser auth, irreversible actions, unsolicited test edits), (3) block only on a failing run at HEAD or real user bug (report pre-existing issues in one line; emit a 2-line checkpoint after 5 read-only steps). Only point to `<path>/worker.md` when the worker needs PR formatting rules. Keep the rest of the kickoff to the goal and task, plus this file's absolute path for a `poteto-agent`.}
+    or die "poteto-mode/SKILL.md: worker kickoff inline guardrails rewrite failed\n";
   s{\QRead the leaf skill in full for any principle you apply.\E}{Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed.}
     or die "poteto-mode/SKILL.md: principles leaf-reading rewrite failed\n";
   s{\Q**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.\E}{**Global confirmation gates take precedence.** User global rules (Git writes, external writes, browser verification auth, irreversible deletions, and unsolicited unit tests or test-file edits) always override this section and every playbook.\n\n**Just do it (within global gates).** Use any read-only or reversible MCP tool within scope without asking; pause for every action gated by the user's global rules.}
     or die "poteto-mode/SKILL.md: autonomy precedence rewrite failed\n";
   s{\Q`/setup-pstack` writes `~/.cursor/rules/pstack-models.mdc`,\E}{`/setup-pstack` writes `~/.dsh/pstack-models.md` in DSH (`~/.cursor/rules/pstack-models.mdc` in Cursor),}
     or die "poteto-mode/SKILL.md: pstack-models path rewrite failed\n";
-  s{\QMatch the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.\E}{Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill. Single-file edits or local changes within <=15 steps are exempt and run directly on the main thread without mandatory subagents or heavy playbook scaffolding.}
+  s{\QMatch the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.\E}{Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Skip the todolist tool for short or routine tasks (<=10 steps); for long multi-phase runs, update it only in parallel with substantive tool calls and never spend a trailing turn just to mark items `done`. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill. Single-file edits or local changes within <=15 steps are exempt and run directly on the main thread without mandatory subagents or heavy playbook scaffolding.}
     or die "poteto-mode/SKILL.md: playbooks small-task rewrite failed\n";
   print;
 }
@@ -117,6 +120,8 @@ perl -0777 -i - "$STAGING/skills/poteto-mode/worker.md" <<'PERL'
 use strict;
 use warnings;
 while (<>) {
+  s{\Q- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.\E}{- If you start an agent, inline the 3 core guardrails (kickoff bar is the whole bar, obey global confirmation gates, block only on HEAD failures or real user bugs) instead of forcing a cold-start `Read worker.md` turn; reference `<path>/worker.md` only if the child will open a PR.}
+    or die "poteto-mode/worker.md: inline guardrails rewrite failed\n";
   s{\Q- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.\E}{- Follow the user's global confirmation gates (Git writes, external writes, browser auth, irreversible actions, and unsolicited test edits); never silently bypass them. Make any other reversible choice within scope, then say what you chose and why.\n- After 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with current hypothesis and next step.}
     or die "poteto-mode/worker.md: confirmation gate rewrite failed\n";
   print;
