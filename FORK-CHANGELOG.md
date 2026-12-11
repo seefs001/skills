@@ -6,6 +6,18 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-12
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `26fa27a` (5 commits from `1fffdf0`).
+  - `ask-matt` updates its intro count from two to three on-ramps (#1480). Resolved the conflict in `skills/engineering/ask-matt/SKILL.md` by keeping this fork's rewritten intro and `Choose the flow` table (which do not hardcode an on-ramp count).
+  - Upstream reverted #1577 and added `.out-of-scope/doc-landing-flow.md` (#1578; net zero change to `domain-modeling`).
+  - `tdd` adds the `Mock drift` anti-pattern bullet (#1580), auto-merged cleanly alongside the fork's `Stateful behavior` section.
+  - Upstream made `AGENTS.md` the real instructions file and dropped the `CLAUDE.md` file/symlink (#1583). Resolved the modify/delete conflict by moving all fork instructions from `CLAUDE.md` into `AGENTS.md`, removing `CLAUDE.md`, and updating `scripts/check-fork.sh` to check `AGENTS.md`.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `e8c120c` (`0.15.51`) to `69cc683` (`0.15.51`). Content unchanged, so routing, docs, and adapters still apply.
+- Checked `vendor/mellamopablo/` (`f96531f`, already current), `vendor/vtrivedy` (`0bfbf8c`, already current), and `vendor/ui-diff` (`66454fb`, remote still returns `Repository not found`, unchanged).
+
 ## 2026-12-09
 
 ### Upstream and vendored sync

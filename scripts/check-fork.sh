@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Fork invariants from CLAUDE.md (also linked as AGENTS.md). Run after every
+# Fork invariants from AGENTS.md. Run after every
 # upstream merge and pstack sync. Read-only; exits non-zero on any failure.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -68,7 +68,7 @@ while IFS= read -r f; do
     case "$link" in http*|/*) continue ;; esac
     [ -e "$dir/$link" ] || err "$f links missing $link"
   done < <(awk '/^ *```/{c=!c; next} !c' "$f" | sed -E 's/`[^`]*`//g' | grep -oE '\]\(\.{0,2}[^):#]*\.md' | sed 's/^](//')
-done < <(find skills global-agents README.md CLAUDE.md FORK-CHANGELOG.md $(ls -d vendor/pstack vendor/cursor-team-kit 2>/dev/null) -name '*.md' -not -path '*/deprecated/*')
+done < <(find skills global-agents README.md AGENTS.md FORK-CHANGELOG.md $(ls -d vendor/pstack vendor/cursor-team-kit 2>/dev/null) -name '*.md' -not -path '*/deprecated/*')
 
 # 6. No em-dashes in fork prose (vendor/ and the upstream CHANGELOG are exempt).
 EM=$(printf '\342\200\224')
