@@ -6,6 +6,16 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-13
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `8497ce4` (1 commit from `26fa27a`), cleanly with no conflicts.
+  - `wayfinder` and the `setup-matt-pocock-skills` issue-tracker docs now place each resolved decision context pointer under the map's `## Decisions so far` heading instead of appending to the end of the map (#1585).
+  - No fork edits conflicted with or needed changes for this commit.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `69cc683` (`0.15.51`) to `67f6abc` (`0.15.51`). Content unchanged, so routing, docs, and adapters still apply.
+- Checked `vendor/mellamopablo/` (`f96531f`, already current), `vendor/vtrivedy` (`0bfbf8c`, already current), and `vendor/ui-diff` (`66454fb`, remote still returns `Repository not found`, unchanged).
+
 ## 2026-12-12
 
 ### Upstream and vendored sync
