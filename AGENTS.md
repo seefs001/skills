@@ -41,7 +41,7 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 ### Vendored MeLlamoPablo/skills
 
-`vendor/mellamopablo/` is a vendored copy of [`MeLlamoPablo/skills`](https://github.com/MeLlamoPablo/skills) (currently `summarize-pr`), linked locally and not shipped in the plugin. Sync it by hand, in the same session as every `upstream` (mattpocock/skills) sync:
+`vendor/mellamopablo/` is a vendored copy of [`MeLlamoPablo/skills`](https://github.com/MeLlamoPablo/skills) (currently `summarize-pr` and `video-from-e2e`), linked locally and not shipped in the plugin. Sync it by hand, in the same session as every `upstream` (mattpocock/skills) sync:
 
 1. Run `scripts/sync-mellamopablo.sh` (pass `main` to upgrade; no argument re-syncs the commit pinned in `vendor/mellamopablo/UPSTREAM`). It replaces `vendor/mellamopablo/`, drops `.git`, `node_modules`, and upstream's `AGENTS.md` (which carries upstream-only auto-commit instructions), rewrites global `npx skills update` hints to `scripts/sync-mellamopablo.sh main`, and updates `vendor/mellamopablo/UPSTREAM`.
 2. Run `scripts/check-fork.sh`; it checks for duplicate names across repo-owned and vendored skills, verifies `vendor/mellamopablo/AGENTS.md` is absent, checks `UPSTREAM` and the adapted update hint, and runs `scripts/check-frontmatter.mjs`. Review `git diff vendor/mellamopablo`.

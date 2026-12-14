@@ -49,10 +49,11 @@ if [ -f "$STAGING/README.md" ]; then
   ' "$STAGING/README.md"
 fi
 
-# Patch summarize-pr's update probe so fork-rewritten SKILL.md does not cause
+# Patch each skill's update probe so fork-rewritten SKILL.md does not cause
 # permanent false-positive update notices. Compare upstream tree SHAs instead.
-CHECK_UPDATE="$STAGING/skills/summarize-pr/scripts/check-update.sh"
-if [ -f "$CHECK_UPDATE" ]; then
+for CHECK_UPDATE in "$STAGING"/skills/*/scripts/check-update.sh; do
+  [ -f "$CHECK_UPDATE" ] || continue
+  SKILL_NAME="$(basename "$(dirname "$(dirname "$CHECK_UPDATE")")")"
   cat > "$CHECK_UPDATE" <<'EOF'
 #!/usr/bin/env bash
 # Says when GitHub has a newer version of this skill. Prints nothing when the installed files are up to date.
@@ -63,39 +64,45 @@ set -euo pipefail
 
 skill=$(dirname "$0")/..
 upstream_file="$skill/../../UPSTREAM"
+skill_name="__SKILL_NAME__"
 
 if [ -f "$upstream_file" ]; then
-	pinned_tree=$(sed -n 's/^summarize-pr-tree: *//p' "$upstream_file" 2>/dev/null || true)
+	pinned_tree=$(sed -n "s/^${skill_name}-tree: *//p" "$upstream_file" 2>/dev/null || true)
 	pinned_commit=$(sed -n 's/^commit: *//p' "$upstream_file" 2>/dev/null || true)
-	latest_tree=$(gh api 'repos/MeLlamoPablo/skills/git/trees/main:skills/summarize-pr' --jq '.sha')
+	latest_tree=$(gh api "repos/MeLlamoPablo/skills/git/trees/main:skills/${skill_name}" --jq '.sha')
 	if [ -z "$pinned_tree" ] && [ -n "$pinned_commit" ]; then
-		pinned_tree=$(gh api "repos/MeLlamoPablo/skills/git/trees/${pinned_commit}:skills/summarize-pr" --jq '.sha')
+		pinned_tree=$(gh api "repos/MeLlamoPablo/skills/git/trees/${pinned_commit}:skills/${skill_name}" --jq '.sha')
 	fi
 	if [ -n "$pinned_tree" ] && [ "$latest_tree" != "$pinned_tree" ]; then
-		echo "summarize-pr has an update."
+		echo "${skill_name} has an update."
 	fi
 	exit 0
 fi
 
-files=$(gh api 'repos/MeLlamoPablo/skills/git/trees/main:skills/summarize-pr?recursive=1' \
+files=$(gh api "repos/MeLlamoPablo/skills/git/trees/main:skills/${skill_name}?recursive=1" \
 	--jq '.tree[] | select(.type == "blob") | "\(.sha)\t\(.path)"')
 
 while IFS=$'\t' read -r sha path; do
 	if [ "$(git hash-object --no-filters "$skill/$path" 2> /dev/null)" != "$sha" ]; then
-		echo "summarize-pr has an update."
+		echo "${skill_name} has an update."
 		exit 0
 	fi
 done <<< "$files"
 EOF
+  SKILL_NAME="$SKILL_NAME" perl -pi -e 's/__SKILL_NAME__/$ENV{SKILL_NAME}/g' "$CHECK_UPDATE"
   chmod +x "$CHECK_UPDATE"
-fi
+done
 
 COMMIT="$(git -C "$TMP/repo" rev-parse HEAD)"
-SUMMARIZE_PR_TREE="$(git -C "$TMP/repo" rev-parse HEAD:skills/summarize-pr 2>/dev/null || true)"
 {
   echo "source: https://github.com/MeLlamoPablo/skills/tree/$COMMIT"
   echo "commit: $COMMIT"
-  [ -n "$SUMMARIZE_PR_TREE" ] && echo "summarize-pr-tree: $SUMMARIZE_PR_TREE"
+  for skill_dir in "$STAGING"/skills/*/; do
+    [ -d "$skill_dir" ] || continue
+    skill_name="$(basename "$skill_dir")"
+    skill_tree="$(git -C "$TMP/repo" rev-parse "HEAD:skills/$skill_name" 2>/dev/null || true)"
+    [ -n "$skill_tree" ] && echo "${skill_name}-tree: $skill_tree"
+  done
 } > "$STAGING/UPSTREAM"
 
 rm -rf "$DEST"

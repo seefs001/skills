@@ -6,6 +6,18 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-14
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `dc4eb4d` (2 commits from `8497ce4`), cleanly with no conflicts.
+  - `README.md` documents how to install one skill at a pinned commit SHA (#1589).
+  - `setup-matt-pocock-skills` only offers to rename a `CONTEXT.md` that is a glossary (not an agent-context file) and edits symlinked `AGENTS.md`/`CLAUDE.md` through their targets (#1598).
+  - No fork edits conflicted with or needed changes for these commits.
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `67f6abc` (`0.15.51`) to `0a7e681` (`0.15.51`). Content unchanged, so routing, docs, and adapters still apply.
+- Synced `vendor/mellamopablo/` (`scripts/sync-mellamopablo.sh main`) from `f96531f` to `ea5176c`, adding `video-from-e2e` (`video-from-e2e-tree: 810d282`). Generalized `scripts/sync-mellamopablo.sh` to patch every vendored skill's `scripts/check-update.sh` and record per-skill tree SHAs in `vendor/mellamopablo/UPSTREAM`, updated `AGENTS.md`, `skills/engineering/ask-matt/SKILL.md`, and `docs/engineering/ask-matt.md`, and re-ran `scripts/link-skills.sh`.
+- Checked `vendor/vtrivedy` (`0bfbf8c`, already current) and `vendor/ui-diff` (`66454fb`, remote still unreachable, unchanged).
+
 ## 2026-12-13
 
 ### Upstream and vendored sync
