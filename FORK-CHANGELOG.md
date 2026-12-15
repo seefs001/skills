@@ -6,6 +6,18 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-15
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `4cf254e` (8 commits from `dc4eb4d`).
+  - Renamed `skills/in-progress/chief-of-staff` to `skills/in-progress/ea` (#1612). Auto-merge kept this fork's bucket-relative `../../engineering/*/SKILL.md` procedure paths; updated `skills/engineering/ask-matt/SKILL.md` and `docs/engineering/ask-matt.md` to route to `/ea`, and re-ran `scripts/link-skills.sh` to replace the local `chief-of-staff` symlink with `ea`.
+  - Resolved the single conflict in `skills/engineering/implement/SKILL.md` (#1608, which changed upstream's post-commit `code-review` line to review all commits made in the session) by keeping this fork's decoupled `code-review` phase (`implement` ends at committing to the current branch, matching `docs/engineering/implement.md`).
+  - `code-review` dropped the 400-word cap on sub-agent reports (#1605). Auto-merge kept the fork's background execution and no-recursion instructions in step 4.
+  - Removed `skills/misc/setup-pre-commit` (#1602), updated `improve-codebase-architecture` to name `codebase-design` as a skill rather than a slash command (#1604), limited `teach` citations to URLs opened in the current session (#1603), and added `.out-of-scope/grilling-question-metadata.md` (#1607, #1609).
+- Synced `vendor/pstack/` and `vendor/cursor-team-kit/` (`scripts/sync-pstack.sh main`) from `0a7e681` (`0.15.51`) to `f99500f` (`0.15.51`). Content unchanged, so routing, docs, and adapters still apply.
+- Checked `vendor/mellamopablo` (`ea5176c`, already current), `vendor/vtrivedy` (`0bfbf8c`, already current), and `vendor/ui-diff` (`66454fb`, remote still unreachable, unchanged).
+
 ## 2026-12-14
 
 ### Upstream and vendored sync
