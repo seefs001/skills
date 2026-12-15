@@ -148,3 +148,29 @@ if [ -d "$HARNESS_SRC" ]; then
     echo "linked harness -> $HARNESS_SRC ($HARNESS_PARENT)"
   done
 fi
+
+# Expose vendored pstack agent prompts alongside symlinked skills so
+# relative links such as ../../agents/comment-sicko.md resolve cleanly.
+AGENTS_SRC="$REPO/vendor/pstack/agents"
+if [ -d "$AGENTS_SRC" ]; then
+  for AGENTS_PARENT in "$HOME/.claude" "$HOME/.agents"; do
+    resolved="$(canonical_existing_path "$AGENTS_PARENT")"
+    case "$resolved" in
+      "$REPO"|"$REPO"/*)
+        echo "error: $AGENTS_PARENT resolves into this repo ($resolved)." >&2
+        echo "Remove the symlink into this repo and re-run; the script will recreate it as a real dir." >&2
+        exit 1
+        ;;
+    esac
+
+    mkdir -p "$AGENTS_PARENT"
+    target="$AGENTS_PARENT/agents"
+
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+      rm -rf "$target"
+    fi
+
+    ln -sfn "$AGENTS_SRC" "$target"
+    echo "linked agents -> $AGENTS_SRC ($AGENTS_PARENT)"
+  done
+fi
