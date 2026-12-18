@@ -84,10 +84,10 @@
 
 ## 记忆
 
-- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理，也不先读 `mcp/*.json`）：`memory_search({query?, limit?, filter_labels?, mode?})`、`memory_add({content, title?, labels?, importance?, unit_type?, claim_status?, id?})`、`memory_update({memory_id, content?, title?, labels?, importance?, expected_revision?})`、`get_memory_by_id({memory_id})`、`thread_search({query?, limit?})`、`thread_fetch_messages({thread_id, limit?, offset?})`；当前 Antigravity 端点调用原生 `nowledge-mem` MCP 时省略 `host_agent_id` 和 `space_id`，避免触发 `exact_space_selector_not_supported`（待后端迁移完成后恢复）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
+- **复用与入口**：上下文已注入 Nowledge Context Bundle 时直接复用，不重复调 `read_context_bundle` / `read_working_memory`。已原生挂载 `nowledge-mem` MCP 时直接调原生工具（不绕道 `dsh_mcp` 代理，也不先读 `mcp/*.json`）：`memory_search({query?, limit?, filter_labels?, mode?})`、`memory_add({content, title?, labels?: "a,b", importance?, unit_type?, claim_status?, id?})`、`memory_update({memory_id, content?, title?, labels?: "a,b", importance?, expected_revision?})`、`get_memory_by_id({memory_id})`、`thread_search({query?, limit?})`、`thread_fetch_messages({thread_id, limit?, offset?})`；当前 Antigravity 端点调用原生 `nowledge-mem` MCP 时省略 `host_agent_id` 和 `space_id`，避免触发 `exact_space_selector_not_supported`（待后端迁移完成后恢复）；MCP 不可用时回退 `nmem` CLI，未提供 MCP 时不做工具探测。
 - **主动检索**：进入方案设计、架构或规则决策、跨项目/老问题排查、环境与工具排障，或涉及个人偏好与历史约定的非平凡任务时，在开工检索阶段与读文件并行执行一次 `memory_search`（`limit: 5`，按项目名、模块、报错或决策关键词检索，不局限于固定标签；需要完整背景时再补 `thread_search` 或 `get_memory_by_id`）。纯局部字面改动或本轮自动 recall 已足够时可跳过。
 - **事实核对**：记忆只提供背景、决策依据和踩坑线索；版本、价格、权限、路径、线上与本机状态必须现场核对。
-- **主动沉淀**：以下四类高价值信息产生后，先 `memory_search` 去重，再用 `memory_add` / `memory_update` 写入精炼的原子记忆（不存常规寒暄、一次性过程或草稿）：
+- **主动沉淀**：以下四类高价值信息产生后，先 `memory_search` 去重，再用 `memory_add` / `memory_update` 写入精炼的原子记忆（`labels` 传逗号分隔字符串如 `"a,b"`，勿传数组；不存常规寒暄、一次性过程或草稿）：
   1. **用户答复与拍板**：向用户提问（含 `ask_question` 或文字澄清）后用户做出的明确选择、取舍理由、交互/范围拍板或否定项；
   2. **排障根因与踩坑**：可复用的故障根因、宿主契约/环境坑点与已验证的修复方法；
   3. **架构与规则决策**：关键设计方案、模块边界与长期约定；
