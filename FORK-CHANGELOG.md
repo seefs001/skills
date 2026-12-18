@@ -6,6 +6,14 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-18
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `61703f8` (3 commits since `4cf254e`). Updated `docs/engineering/wayfinder.md` to explain why research blocks a grilling ticket and why an empty frontier does not finish a map with unspecified decisions (#1620, #1621). Setup dropped its instruction to edit symlink targets (#1616).
+- Synced pstack and cursor-team-kit to `8519d08` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Synced MeLlamoPablo/skills to `21d93ef`. `summarize-pr` now uses GitHub REST for PR data and description edits. Updated the ask-matt route and docs to note the review thread fallback in Claude Code on the web.
+
 ## 2026-12-15
 
 ### Upstream and vendored sync

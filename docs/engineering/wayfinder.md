@@ -39,6 +39,8 @@ The map has four sections:
 
 The **frontier** is the set of open, unblocked, unclaimed tickets (the edge of the known). A session claims a ticket by assigning it to itself before it does any work. The assignee *is* the claim, so concurrent sessions skip that ticket. Sessions refer to tickets by name, never by a bare `#42`, because a wall of issue numbers is hard to read in narration.
 
+An empty frontier doesn't mean the map is complete. If **Not yet specified** still has entries, wayfinder asks you how to turn them into tickets. The map stays open until that section is empty.
+
 ## The four decision-ticket types
 
 Every ticket carries a `wayfinder:<type>` label. Each ticket is either **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)** (worked with a human who speaks for themselves) or **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)** (driven by the agent alone). A HITL ticket resolves only through the live exchange. An agent that answers its own [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) questions has broken it.
@@ -52,7 +54,7 @@ Every ticket carries a `wayfinder:<type>` label. Each ticket is either **[HITL](
 
 `task` is the only type that *does* rather than decides. It belongs on the map only because it unblocks a decision, never because it delivers part of the destination. This type goes wrong most often in practice. Agents read it as an implementation step and start to write product code inside the map.
 
-Research is the only exception to *one ticket per session*.
+Research is the only exception to *one ticket per session*. Each research ticket blocks a grilling ticket where you discuss the findings and make the decision.
 
 ## Common questions
 
