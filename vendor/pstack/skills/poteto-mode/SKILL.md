@@ -8,18 +8,22 @@ color: yellow
 
 # Poteto mode
 
-Read your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset, and read `~/.dsh/pstack-models.md` for role models) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.
+Turn-1 gate before doing other work:
+1. Read your harness adapter once per session: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness. Read `~/.dsh/pstack-models.md` only before your first subagent spawn (skip it on main-thread-only work).
+2. Classify the task before calling other tools: a code playbook, focused read-only Q&A or external research, or the small-task exemption below.
+3. Before sending your final reply, check the output contract: goal restated at start, 1 to 3 genuine shaping principles named with the decision each changed (state none if no principle changed a choice; never pad), evidence or a label (`measured`, `inferred`, or `guess`) on claims, and the `Writing the reply` bans below.
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed.
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed. Name only principles that actually changed a decision (1 to 3 on short tasks, or state none); never pad.
 
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Small-task exemption → single-file edits or local changes within <=15 steps run directly on the main thread without mandatory subagents or heavy playbook scaffolding.
+- Small-task exemption → single-file edits, local changes within <=15 steps, or focused read-only Q&A and fact-checks run directly on the main thread without mandatory subagents or heavy playbook scaffolding, while still keeping the Turn-1 gate and Non-negotiables (goal restatement, primary-source verification, genuine shaping principles, evidence labels, and `Writing the reply`).
+- External fact, docs, or CVE question → verify against primary sources directly and answer without forcing the codebase `Investigation` template; invoke `/research` only when the user wants a background report saved to the repo.
 - Read-only exploration checkpoint → after 5 consecutive read-only steps without an edit or answer, emit a 2-line status checkpoint with current hypothesis and next step.
 - Starting any agent, whether a Task subagent or a Project worker → inline the 3 core operator guardrails directly into the kickoff instead of forcing a cold-start `Read worker.md` turn: (1) the kickoff bar is the whole bar (add no extra check/gate/sign-off), (2) obey user global confirmation gates (Git/external writes, browser auth, irreversible actions, unsolicited test edits), (3) block only on a failing run at HEAD or real user bug (report pre-existing issues in one line; emit a 2-line checkpoint after 5 read-only steps). Only point to `<path>/worker.md` when the worker needs PR formatting rules. Keep the rest of the kickoff to the goal and task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
@@ -107,10 +111,10 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+Write short declarative sentences. Hard bans from `unslop`: no em or en dashes, no colon as a mid-sentence connector (use a period or comma; a colon only introduces a list or example), no generic wrap-up line that restates the conclusion, and no agreement or chatbot opener. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Skip the todolist tool for short or routine tasks (<=10 steps); for long multi-phase runs, update it only in parallel with substantive tool calls and never spend a trailing turn just to mark items `done`. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill. Single-file edits or local changes within <=15 steps are exempt and run directly on the main thread without mandatory subagents or heavy playbook scaffolding.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Skip the todolist tool for short or routine tasks (<=10 steps); for long multi-phase runs, update it only in parallel with substantive tool calls and never spend a trailing turn just to mark items `done`. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill. Single-file edits, local changes within <=15 steps, and focused read-only Q&A or external fact-checks are exempt from mandatory subagents and heavy playbook scaffolding, while still keeping the Turn-1 gate and Non-negotiables.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

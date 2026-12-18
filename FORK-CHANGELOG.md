@@ -8,6 +8,11 @@ Use this file for fork-only notes. The upstream package changelog remains in
 
 ## 2026-12-18
 
+### Poteto mode and global rule overrides
+
+- Clarified in all five `global-agents/*.md` files that an explicitly user-invoked `/skill` (such as `/poteto-mode`) carries Priority 1 ("user's explicit request") within confirmation gates rather than being downgraded by "simple Q&A" shortcuts.
+- Hardened the `poteto-mode/SKILL.md` fork rewrites in `scripts/sync-pstack.sh` and aligned `vendor/pstack/docs/harness/dsh.md`: turned the opener into an explicit Turn-1 gate (read `dsh.md` once per session; lazy-read `~/.dsh/pstack-models.md` only before the first subagent spawn), extended `Small-task exemption` to focused read-only Q&A and external fact-checks while keeping Non-negotiables, added a 1-line external fact/CVE/docs routing rule, discouraged performative principle padding, and inlined the high-miss `unslop` bans into `Writing the reply`.
+
 ### Upstream and vendored sync
 
 - Merged `upstream/main` at `61703f8` (3 commits since `4cf254e`). Updated `docs/engineering/wayfinder.md` to explain why research blocks a grilling ticket and why an empty frontier does not finish a map with unspecified decisions (#1620, #1621). Setup dropped its instruction to edit symlink targets (#1616).
