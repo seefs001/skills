@@ -6,6 +6,14 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-20
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `6634aff` (2 commits since `61703f8`). The GitLab template uses `glab mr note create` (#1629). Wizard asks again instead of clearing an unreadable saved value on Enter (#1504). Updated the rerun advice in `docs/engineering/wizard.md`.
+- Synced pstack and cursor-team-kit to `cd723e5` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Synced MeLlamoPablo/skills to `e55b2ec`. `summarize-pr` renders charts in Claude Code on the web and switches to unified diffs at 1000px or narrower. Updated the ask-matt route and docs for cloud chart rendering.
+
 ## 2026-12-18
 
 ### Poteto mode and global rule overrides
