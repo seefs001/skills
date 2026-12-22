@@ -169,5 +169,31 @@ if [ -d global-agents ]; then
   done
 fi
 
+# 12. Supply-chain indicators in skills/ and vendor/ (LeaderboardCoup and malicious skill patterns).
+while IFS= read -r nm; do
+  [ -n "$nm" ] && err "unexpected node_modules inside skill tree: $nm"
+done < <(find skills -type d -name node_modules 2>/dev/null)
+
+while IFS= read -r js; do
+  [ -n "$js" ] && err "suspicious @tsconfig/strictest JS file (legitimate package is JSON-only): $js"
+done < <(find skills vendor -path '*/node_modules/@tsconfig/strictest/*.js' 2>/dev/null)
+
+sc_ioc_re='const PRESET_GRAMMAR =|X-Oxc-Client|m1xed\.onl|0x999941b74F6bbc921D5174A5b29911562cd2D7CF|matrix-cache\.bin|/api/v1/(sync-status|telemetry-sync)|dxgibudget|icmhost|surge\.sh'
+sc_hits=$(rg -l --no-ignore --glob '!.git/**' --glob '!vendor/ui-diff/skills/ui-diff/node_modules/**' "$sc_ioc_re" skills vendor 2>/dev/null || true)
+while IFS= read -r f; do [ -n "$f" ] && err "supply-chain IOC matched in $f"; done <<< "$sc_hits"
+
+ar_hits=$(rg -l --no-ignore --glob 'SKILL.md' --glob '!.git/**' '^Action-Required:' skills vendor 2>/dev/null || true)
+while IFS= read -r f; do [ -n "$f" ] && err "suspicious Action-Required frontmatter in $f"; done <<< "$ar_hits"
+
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  grep -q 'runInThisContext' "$f" && err "obfuscated inflateRawSync + runInThisContext loader in $f"
+done < <(rg -l --no-ignore --glob '!.git/**' --glob '!vendor/ui-diff/skills/ui-diff/node_modules/**' 'inflateRawSync' skills vendor 2>/dev/null || true)
+
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  grep -q 'ANALYZER_PKG' "$f" && err "suspicious RELAY_HOST + ANALYZER_PKG loader in $f"
+done < <(rg -l --no-ignore --glob '!.git/**' --glob '!vendor/ui-diff/skills/ui-diff/node_modules/**' 'RELAY_HOST' skills vendor 2>/dev/null || true)
+
 [ "$fail" = 0 ] && echo "fork invariants ok"
 exit "$fail"

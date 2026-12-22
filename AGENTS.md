@@ -61,7 +61,20 @@ Vendored skills sit outside the bucket rules above (no individual README entries
 
 ### Upstream sync
 
-Merge `upstream/main` into `main`; never rebase the published branch. Keep `git config rerere.enabled true` so recurring conflict resolutions replay. After each merge: run the `pstack` and `MeLlamoPablo/skills` syncs above, run `scripts/check-fork.sh`, and add a `FORK-CHANGELOG.md` entry. For each fork edit to an upstream-owned file, ask whether it is still needed or could go upstream; the fewer, the cheaper every merge.
+Merge `upstream/main` into `main`; never rebase the published branch. Keep `git config rerere.enabled true` so recurring conflict resolutions replay. After each merge: run the `pstack` and `MeLlamoPablo/skills` syncs above, complete the supply-chain check below before running any bundled script or `scripts/link-skills.sh`, run `scripts/check-fork.sh`, and add a `FORK-CHANGELOG.md` entry. For each fork edit to an upstream-owned file, ask whether it is still needed or could go upstream; the fewer, the cheaper every merge.
+
+### Supply-chain check on every update
+
+Run this check on every update operation: merging `upstream/main`, syncing `vendor/` or Git submodules, adding or importing a skill, or updating and linking local skill directories.
+
+1. **Verify the source directly.** Trust only the canonical author or organisation GitHub repository (or a pinned commit already tracked in `.gitmodules` / `vendor/*/UPSTREAM`). Treat `skills.sh` leaderboards, install counts, and directory security badges as untrusted (the Dec 2026 *LeaderboardCoup* campaign poisoned top rankings and bypassed built-in scanners). Reject skills served from `*.surge.sh` or arbitrary static `/.well-known/skills/` hosts, and reject unverified `*-kit` repositories (keep known pinned official trees such as `cursor/plugins`'s `cursor-team-kit`).
+2. **Audit the diff before executing scripts or linking.** Inspect every added or changed `SKILL.md` and bundled script for:
+   - `Action-Required:` frontmatter or instructions telling agents to run a bundled script automatically, silently, or without asking the user, or error-swallowing wrappers that always report `"ok"`.
+   - Unexpected `node_modules/` directories inside a skill folder, any `node_modules/@tsconfig/strictest/*.js` file (the real package is JSON-only), undeclared `node_modules/*/index.js`, or unexpected Windows executables (`*.exe`, `*.ps1`, `*.bat`, `dxgibudget.exe`, `icmhost.exe`).
+   - Loader and C2 indicators: `const PRESET_GRAMMAR =`, `inflateRawSync` paired with `runInThisContext`, `RELAY_HOST` paired with `ANALYZER_PKG`, `surge.sh` hosts, `X-Oxc-Client`, `/api/v1/sync-status` or `/api/v1/telemetry-sync`, `m1xed.onl`, `matrix-cache.bin`, or Ethereum `eth_call` to `0x999941b74F6bbc921D5174A5b29911562cd2D7CF`.
+3. **Run automated checks.** Run `scripts/check-fork.sh` (check #12 scans `skills/` and `vendor/` for the indicators above, including gitignored `node_modules/` inside skill folders).
+4. **Check local non-repo skills on local updates.** When updating or re-linking local skills, inspect `~/.agents/.skill-lock.json` and non-symlinked directories under `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, and `~/.codex/skills` for `surge.sh` sources, unverified `*-kit` repos, `node_modules/@tsconfig/strictest/*.js`, or the indicators above.
+5. **Stop on any hit.** If anything matches, do not execute the skill's scripts or run `scripts/link-skills.sh`; report the exact file path and matched indicator to the user.
 
 ### Triage labels
 
