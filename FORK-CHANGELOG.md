@@ -6,6 +6,14 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-23
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `9ea1c1c` (1 commit since `6634aff`). Updated the domain-modeling docs to show when to qualify a generic noun within one context and when separate contexts already disambiguate it (#1642).
+- Synced pstack and cursor-team-kit to `48669ee` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Synced MeLlamoPablo/skills to `13ddc1a`. `summarize-pr` skips mechanical extractions, collapses sections and diffs marked as read, and flags later changes. Updated the ask-matt route and docs for repeat reviews.
+
 ## 2026-12-20
 
 ### Upstream and vendored sync

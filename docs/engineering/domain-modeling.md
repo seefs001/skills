@@ -43,6 +43,8 @@ Miss any one of the ADR's three tests and there is no ADR. An easily-reversed de
 
 The `GLOSSARY.md` rule matters most, because it is the one that breaks in practice. **It is a glossary and nothing else.** Left unchecked, models treat "write to `GLOSSARY.md`" as permission to persist every answer you give, and the file turns into a running spec. This is the most-reported problem with the skill, across several models.
 
+If **Action** could mean either a message action or a payment action in the same context, **qualify** the term: use **Message Action** and **Payment Action**. If messaging and payments each have their own glossary, both can use **Action**. The context tells you which one you mean.
+
 ## Cross-referencing, and where it stops
 
 When you state how something works, the skill checks the code and points out any contradiction. *"Your code cancels entire Orders, but you just said partial cancellation is possible, which is right?"* The skill makes the language and the code agree, out loud, before it changes either.

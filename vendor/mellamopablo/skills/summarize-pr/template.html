@@ -551,6 +551,37 @@ figure.example .fallback pre { padding: 8px 12px; white-space: pre-wrap; word-br
 }
 .tests [data-line] a:hover, .fallback-head a:hover, .diff-link:hover { color: var(--accent); text-decoration-color: currentColor; }
 
+/* The Read checkbox of each diff and each section, which the script adds. The reader ticks it after reading. The script keeps each tick in the browser with a hash of what the reader read. When that content changes, the tick is gone and the mark says "Changed", so the reader knows to read it again. */
+.read-mark {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-weight: 400;
+	letter-spacing: 0;
+	line-height: 1.55;
+	color: var(--muted);
+	white-space: nowrap;
+	cursor: pointer;
+}
+.read-mark:hover { color: var(--accent); }
+.read-mark input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.read-mark input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read-change { display: none; color: var(--accent); cursor: help; }
+.read-mark[data-state="changed"] .read-change { display: inline; }
+/* The mark is at the right of the first line of the section heading. The float comes before the heading text. */
+section > h2 > .read-mark { float: right; margin: 7px 0 0 16px; }
+/* In the header of a diff: the mark, then the link to GitHub. */
+.diff-tools { display: inline-flex; align-items: center; gap: 12px; }
+.fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A read section shows only its heading, and a read diff only its header. The reader unticks the mark to see the rest again. */
+section[data-collapsed] > :not(h2) { display: none; }
+figure.diff[data-collapsed] .fallback pre { display: none; }
+/* The section index shows the same state, with a symbol and a tooltip. */
+.sidebar nav a[data-read]::after { content: "\00a0✓"; }
+.sidebar nav a[data-read="changed"]::after { content: "\00a0↻"; color: var(--accent); }
+
 /* GitHub review threads. The script shows a copy of each thread under its code line, so the original stays hidden. */
 figure.diff > .thread { display: none; }
 .thread {
@@ -736,6 +767,126 @@ const { repoUrl, pr, headSha } = document.querySelector("main").dataset
 const prFilesUrl = `${repoUrl}/pull/${pr}/files`
 const blobUrl = `${repoUrl}/blob/${headSha}/`
 const figures = [...document.querySelectorAll("figure.diff")]
+const sections = [...document.querySelectorAll("main section")]
+const sectionLinks = [...document.querySelectorAll(".sidebar nav a")]
+
+// The reader ticks the Read checkbox of a diff or a section after reading it. The page is published again at the same
+// URL after each update of the PR, so a tick must not stand for content that changed after it. Thus the browser keeps
+// each tick with a hash of what the reader read. When the hash of an item is not the kept one anymore, the item is
+// "changed": not ticked, and marked, so the reader knows to read it again.
+const READ_KEY = `read:${repoUrl}/pull/${pr}`
+const READ_TITLES = { unread: "", read: "Read", changed: "Changed since you read it" }
+
+// cyrb53, a 53-bit string hash. It runs without `crypto.subtle`, which exists only in secure contexts.
+function hashText(text) {
+	let high = 0xdeadbeef
+	let low = 0x41c6ce57
+	for (let index = 0; index < text.length; index++) {
+		const code = text.charCodeAt(index)
+		high = Math.imul(high ^ code, 2654435761)
+		low = Math.imul(low ^ code, 1597334677)
+	}
+	high = Math.imul(high ^ (high >>> 16), 2246822507) ^ Math.imul(low ^ (low >>> 13), 3266489909)
+	low = Math.imul(low ^ (low >>> 16), 2246822507) ^ Math.imul(high ^ (high >>> 13), 3266489909)
+	return (4294967296 * (2097151 & low) + (high >>> 0)).toString(36)
+}
+
+// What the reader ticks: each diff and each section, with its hash. The hashes are of the page source, so they are
+// read here, before the script changes the page.
+const readItems = new Map()
+const diffCounts = new Map()
+for (const figure of figures) {
+	// An update of the PR can add or remove diffs, so a diff is found again by its file, not by its place on the page.
+	const name = `diff ${figure.dataset.path} ${figure.dataset.name ?? ""}`
+	const count = diffCounts.get(name) ?? 0
+	diffCounts.set(name, count + 1)
+	const code = [...figure.querySelectorAll(":scope > script")].map(side => `${side.className}\n${side.textContent}`)
+	readItems.set(figure, { id: `${name} #${count}`, hash: hashText(code.join("\0")), marks: [] })
+}
+for (const section of sections) {
+	// Without the review threads: a new or a resolved comment does not change what the section says.
+	const source = section.cloneNode(true)
+	for (const thread of source.querySelectorAll(".thread")) thread.remove()
+	const text = source.textContent.replace(/\s+/g, " ")
+	readItems.set(section, { id: `section ${section.id}`, hash: hashText(text), marks: [] })
+}
+
+function readKeptHashes() {
+	try {
+		return JSON.parse(localStorage.getItem(READ_KEY) ?? "{}") ?? {}
+	} catch {
+		return {}
+	}
+}
+
+const keptHashes = readKeptHashes()
+
+function readState(item) {
+	const keptHash = keptHashes[item.id]
+	if (keptHash === undefined) return "unread"
+	return keptHash === item.hash ? "read" : "changed"
+}
+
+function setRead(item, isRead) {
+	if (isRead) keptHashes[item.id] = item.hash
+	else delete keptHashes[item.id]
+}
+
+function showReadStates() {
+	for (const [element, item] of readItems) {
+		const state = readState(item)
+		// The diff viewer makes a new mark on each render, and the old one leaves the page.
+		if (item.marks.length > 4) item.marks = item.marks.filter(mark => mark.isConnected)
+		for (const mark of item.marks) {
+			mark.dataset.state = state
+			mark.querySelector("input").checked = state === "read"
+		}
+		const isRead = state === "read"
+		element.toggleAttribute("data-collapsed", isRead)
+		const viewer = viewers.get(element)
+		if (viewer && Boolean(viewer.options.collapsed) !== isRead) {
+			viewer.setOptions({ ...viewer.options, collapsed: isRead })
+			viewer.rerender()
+		}
+		const link = sectionLinks.find(sectionLink => sectionLink.hash === `#${element.id}`)
+		if (!link || !element.matches("section")) continue
+		if (state === "unread") delete link.dataset.read
+		else link.dataset.read = state
+		link.title = READ_TITLES[state]
+	}
+}
+
+function onReadChange(element, isRead) {
+	setRead(readItems.get(element), isRead)
+	const section = element.closest("section")
+	if (element === section) {
+		// A read section has no unread diff. The reader unticks a section to see it again, so its diffs open with it.
+		for (const figure of section.querySelectorAll("figure.diff")) setRead(readItems.get(figure), isRead)
+	} else if (!isRead && section && readState(readItems.get(section)) === "read") {
+		setRead(readItems.get(section), false)
+	}
+	try {
+		localStorage.setItem(READ_KEY, JSON.stringify(keptHashes))
+	} catch {}
+	showReadStates()
+}
+
+function createReadMark(element) {
+	const mark = document.createElement("label")
+	mark.className = "read-mark"
+	const change = document.createElement("span")
+	change.className = "read-change"
+	change.textContent = "↻ Changed"
+	change.title = READ_TITLES.changed
+	const input = document.createElement("input")
+	input.type = "checkbox"
+	input.addEventListener("change", () => onReadChange(element, input.checked))
+	mark.append(change, input, "Read")
+	readItems.get(element).marks.push(mark)
+	return mark
+}
+
+for (const section of sections) section.querySelector(":scope > h2")?.prepend(createReadMark(section))
 
 // A code line that starts with `//!` is a comment that is only on this page, not in the PR.
 // The page shows it as `//`, in the accent color, with this tooltip.
@@ -1014,7 +1165,7 @@ figures.forEach((figure, index) => {
 	fallback.className = "fallback"
 	const head = document.createElement("div")
 	head.className = "fallback-head"
-	head.append(githubLink(figure.dataset.href, figure.dataset.name))
+	head.append(githubLink(figure.dataset.href, figure.dataset.name), createReadMark(figure))
 	fallback.append(head, renderFallbackCode(figure, false))
 	const viewer = document.createElement("div")
 	viewer.className = "pierre"
@@ -1023,6 +1174,8 @@ figures.forEach((figure, index) => {
 
 // The diff viewer of each figure, when it loads.
 const viewers = new Map()
+
+showReadStates()
 
 function diffFiles(figure, expanded) {
 	const { name, lang } = figure.dataset
@@ -1144,13 +1297,19 @@ new ResizeObserver(() => {
 // add or remove blocks around it. Pixel positions alone would point elsewhere after a change or after the diffs load.
 const SCROLL_KEY = `scroll:${repoUrl}/pull/${pr}`
 const scrollBlocks = () => [...document.querySelectorAll("main > header > *, main section > *")]
+// The text of a block without its Read mark, which changes with the reader's ticks.
+const scrollBlockText = block =>
+	[...block.childNodes]
+		.filter(node => node.nodeType !== Node.COMMENT_NODE && !node.classList?.contains("read-mark"))
+		.map(node => node.textContent)
+		.join("")
 
 function scrollBlockKeys() {
 	const counts = new Map()
 	return scrollBlocks().map(block => {
 		const name = block.matches("figure.diff")
 			? `diff ${block.dataset.path} ${block.dataset.name ?? ""}`
-			: `${block.tagName} ${block.closest("section")?.id ?? "header"} ${block.textContent.trim().slice(0, 80)}`
+			: `${block.tagName} ${block.closest("section")?.id ?? "header"} ${scrollBlockText(block).trim().slice(0, 80)}`
 		const count = counts.get(name) ?? 0
 		counts.set(name, count + 1)
 		return `${name} #${count}`
@@ -1273,9 +1432,6 @@ async function renderCharts(charts) {
 const charts = [...document.querySelectorAll(".chart")]
 if (charts.length > 0) renderCharts(charts)
 
-const sections = [...document.querySelectorAll("main section")]
-const sectionLinks = [...document.querySelectorAll(".sidebar nav a")]
-
 function markCurrentSection() {
 	let current = sections[0]
 	for (const section of sections) {
@@ -1311,7 +1467,7 @@ let tippedTerm = null
 // The page explains each term one time, in the <dfn> at its first use. The script marks each other use of the term
 // (also its plural, in any case) with the same tooltip. Headings, links, inline code, diffs, charts and test names
 // stay as they are.
-const TERM_SKIP = "h1, h2, h3, a, code, .term, .stats, figure, .chart, .tests, script"
+const TERM_SKIP = "h1, h2, h3, a, code, .term, .stats, figure, .chart, .tests, script, .read-mark"
 const termDefinitions = new Map()
 for (const definition of document.querySelectorAll("main dfn.term[data-tip]")) {
 	definition.dataset.term = definition.textContent.trim().replace(/\s+/g, " ")
@@ -1497,6 +1653,7 @@ try {
 			theme,
 			themeType: currentThemeType(),
 			diffStyle: currentDiffStyle(),
+			collapsed: readState(readItems.get(figure)) === "read",
 			overflow: "wrap",
 			expandUnchanged: true,
 			hunkSeparators: "simple",
@@ -1510,7 +1667,12 @@ try {
 				link.className = "diff-link"
 				link.ariaLabel = "Open on GitHub"
 				link.title = "Open on GitHub"
-				return link
+				const tools = document.createElement("span")
+				tools.className = "diff-tools"
+				tools.append(createReadMark(figure), link)
+				// The mark is new, so it has no state yet.
+				queueMicrotask(showReadStates)
+				return tools
 			},
 			renderAnnotation: annotation => annotation.metadata.cloneNode(true),
 			// Custom properties such as --accent inherit into the shadow root. The tokens have their own
