@@ -8,9 +8,9 @@ color: yellow
 
 # Poteto mode
 
-Turn-1 gate before doing other work:
-1. Read your harness adapter once per session: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness. Read `~/.dsh/pstack-models.md` only before your first subagent spawn (skip it on main-thread-only work).
-2. Classify the task before calling other tools: a code playbook, focused read-only Q&A or external research, or the small-task exemption below.
+Turn-1 gate before edits or delegation:
+1. Read your harness adapter once per session: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). Batch this read in the same Step-1 read-only call or codemode script alongside initial read-only task reconnaissance so Turn 1 never burns a solo adapter-only round-trip; do not edit files or spawn subagents until it is read. Read `~/.dsh/pstack-models.md` only before your first subagent spawn (skip it on main-thread-only work).
+2. Classify the task before edits or delegation: a code playbook, focused read-only Q&A or external research, or the small-task exemption below.
 3. Before sending your final reply, check the output contract: goal restated at start, 1 to 3 genuine shaping principles named with the decision each changed (state none if no principle changed a choice; never pad), evidence or a label (`measured`, `inferred`, or `guess`) on claims, and the `Writing the reply` bans below.
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
