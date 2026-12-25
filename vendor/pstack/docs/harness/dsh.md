@@ -10,7 +10,7 @@ This file is local to this fork. Upstream ships only `claude-code.md`; keep this
 
 <!-- aligned-with claude-code.md 2a59bc80edf61649b22e05cfd07a25bc7f997994 -->
 
-DSH discovers these skills through `~/.agents/skills/`, and `scripts/link-skills.sh` also links `~/.agents/docs/harness` to `vendor/pstack/docs/harness` so relative adapter links resolve cleanly.
+DSH discovers these skills through `~/.agents/skills/`, and `scripts/link-skills.sh` also links `~/.agents/docs/harness`, `~/.agents/docs/guide`, `~/.agents/agents`, and `~/.agents/README.md` into `vendor/pstack/` so relative links from symlinked skills resolve cleanly.
 
 ## Precedence and DSH runtime rules
 

@@ -130,6 +130,66 @@ if [ -d vendor/pstack/skills ]; then
   if [ -z "$tk_commit" ] || [ "$tk_commit" != "$ps_commit" ]; then
     err "vendor/cursor-team-kit pin (${tk_commit:-missing}) differs from vendor/pstack (${ps_commit:-missing}); re-run scripts/sync-pstack.sh"
   fi
+  # Relative links escaping vendor/pstack/skills/ must be exposed by scripts/link-skills.sh
+  # so symlinked ~/.{claude,agents}/skills/<name>/ lexical resolution never hits ENOENT.
+  if [ -f scripts/link-skills.sh ]; then
+    symlink_gaps=$(node -e '
+      const fs = require("node:fs");
+      const path = require("node:path");
+
+      const linkScript = fs.readFileSync("scripts/link-skills.sh", "utf8");
+      const m = linkScript.match(/PSTACK_SUPPORT_PATHS=\(([\s\S]*?)\)/);
+      if (!m) {
+        console.log("scripts/link-skills.sh missing PSTACK_SUPPORT_PATHS array");
+        process.exit(0);
+      }
+      const exposed = [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+      const root = path.resolve("vendor/pstack");
+
+      for (const rel of exposed) {
+        if (!fs.existsSync(path.join(root, rel))) {
+          console.log("scripts/link-skills.sh PSTACK_SUPPORT_PATHS entry missing: vendor/pstack/" + rel);
+        }
+      }
+
+      function walk(dir, out = []) {
+        if (!fs.existsSync(dir)) return out;
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, e.name);
+          if (e.isDirectory()) walk(p, out);
+          else if (e.name.endsWith(".md")) out.push(p);
+        }
+        return out;
+      }
+
+      const fenceRe = /^ *\x60\x60\x60[\s\S]*?^ *\x60\x60\x60/gm;
+      const inlineCodeRe = /\x60[^\x60]*\x60/g;
+      const linkRe = /\]\((\.{1,2}\/[^):#\s]+)/g;
+      const seen = new Set();
+      for (const sub of ["skills", "docs/guide", "agents"]) {
+        for (const f of walk(path.join(root, sub))) {
+          const txt = fs.readFileSync(f, "utf8");
+          const stripped = txt.replace(fenceRe, "").replace(inlineCodeRe, "");
+          let match;
+          while ((match = linkRe.exec(stripped)) !== null) {
+            const target = path.resolve(path.dirname(f), match[1]);
+            const rel = path.relative(root, target);
+            if (rel.startsWith("..") || rel.startsWith("skills/")) continue;
+            const covered = exposed.some(p => rel === p || rel.startsWith(p + "/"));
+            if (!covered) {
+              const srcRel = path.relative(root, f);
+              const key = srcRel + " -> " + match[1] + " (vendor/pstack/" + rel + ")";
+              if (!seen.has(key)) {
+                seen.add(key);
+                console.log("vendor/pstack/" + srcRel + " links " + match[1] + " (vendor/pstack/" + rel + "), not exposed in scripts/link-skills.sh PSTACK_SUPPORT_PATHS");
+              }
+            }
+          }
+        }
+      }
+    ') || err "failed to check pstack symlink link coverage"
+    while IFS= read -r gap; do [ -n "$gap" ] && err "$gap"; done <<< "$symlink_gaps"
+  fi
 fi
 
 # 9. Vendored MeLlamoPablo/skills: no upstream AGENTS.md, UPSTREAM present, adapted update hint.

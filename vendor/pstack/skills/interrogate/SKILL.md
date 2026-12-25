@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Interrogate
 
-Read your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) or [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.
+Read your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 

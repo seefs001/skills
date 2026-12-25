@@ -83,7 +83,7 @@ find "$STAGING" -name '*.md' -not -path "*/docs/harness/*" -print0 |
     s{\*\*($n)\*\* skill}{**pstack-$1** skill}g;
     s{`($n)`, and the principles}{`pstack-$1`, and the principles}g;
     s{`pstack:(poteto-agent|comment-sicko)`}{`$1`}g;
-    s{In Claude Code, read \[the Claude Code adapter\]\(((?:\.\./)+)docs/harness/claude-code\.md\) once per session before you follow this skill\. It maps the Cursor names in pstack skills to Claude Code\.}{Read your harness adapter once per session before you follow this skill: [DeepSeek Harness]($1docs/harness/dsh.md) or [Pi]($1docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.}g;
+    s{In Claude Code, read \[the Claude Code adapter\]\(((?:\.\./)+)docs/harness/claude-code\.md\) once per session before you follow this skill\. It maps the Cursor names in pstack skills to Claude Code\.}{Read your harness adapter once per session before you follow this skill: [DeepSeek Harness]($1docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi]($1docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.}g;
   '
 
 # README's command table starts lines with "<skill>:". Only that file has it.
@@ -96,7 +96,7 @@ perl -0777 -i - "$STAGING/skills/poteto-mode/SKILL.md" <<'PERL'
 use strict;
 use warnings;
 while (<>) {
-  s{\QRead your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) or [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.\E}{Turn-1 gate before doing other work:\n1. Read your harness adapter once per session: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness. Read `~/.dsh/pstack-models.md` only before your first subagent spawn (skip it on main-thread-only work).\n2. Classify the task before calling other tools: a code playbook, focused read-only Q&A or external research, or the small-task exemption below.\n3. Before sending your final reply, check the output contract: goal restated at start, 1 to 3 genuine shaping principles named with the decision each changed (state none if no principle changed a choice; never pad), evidence or a label (`measured`, `inferred`, or `guess`) on claims, and the `Writing the reply` bans below.}
+  s{\QRead your harness adapter once per session before you follow this skill: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). It maps the Cursor names in pstack skills to that harness.\E}{Turn-1 gate before edits or delegation:\n1. Read your harness adapter once per session: [DeepSeek Harness](../../docs/harness/dsh.md) (always use `dsh.md` in DSH, including the `pi` preset) or standalone [Pi](../../docs/harness/pi.md). Batch this read in the same Step-1 read-only call or codemode script alongside initial read-only task reconnaissance so Turn 1 never burns a solo adapter-only round-trip; do not edit files or spawn subagents until it is read. Read `~/.dsh/pstack-models.md` only before your first subagent spawn (skip it on main-thread-only work).\n2. Classify the task before edits or delegation: a code playbook, focused read-only Q&A or external research, or the small-task exemption below.\n3. Before sending your final reply, check the output contract: goal restated at start, 1 to 3 genuine shaping principles named with the decision each changed (state none if no principle changed a choice; never pad), evidence or a label (`measured`, `inferred`, or `guess`) on claims, and the `Writing the reply` bans below.}
     or die "poteto-mode/SKILL.md: harness opener rewrite failed\n";
   s{\QCite only principles whose leaf SKILL.md you read this session.\E}{Apply relevant principles directly from the inline triggers below; only open a leaf `SKILL.md` when deep detail is needed. Name only principles that actually changed a decision (1 to 3 on short tasks, or state none); never pad.}
     or die "poteto-mode/SKILL.md: non-negotiables principle citation rewrite failed\n";
@@ -146,6 +146,16 @@ while (<>) {
     or die "poteto-mode/playbooks/feature.md: step 6 commit boundary rewrite failed\n";
   s{\Q8. Run **Opening a PR**.\E}{8. Only when the user asks to open a PR, run **Opening a PR**.}
     or die "poteto-mode/playbooks/feature.md: step 8 PR boundary rewrite failed\n";
+  print;
+}
+PERL
+
+perl -0777 -i - "$STAGING/skills/poteto-help/SKILL.md" <<'PERL'
+use strict;
+use warnings;
+while (<>) {
+  s{\Q- No `~/.cursor/rules/pstack-models.mdc` means `/setup-pstack` hasn't run for this user, so every role uses its default model.\E}{- No `~/.dsh/pstack-models.md` in DSH (`~/.cursor/rules/pstack-models.mdc` in Cursor) means `/setup-pstack` hasn't run for this user, so every role uses its default model.}
+    or die "poteto-help/SKILL.md: pstack-models path rewrite failed\n";
   print;
 }
 PERL

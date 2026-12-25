@@ -9,8 +9,9 @@ set -euo pipefail
 # each agent harness:
 #   - ~/.claude/skills: Claude Code
 #   - ~/.agents/skills: Codex and other Agent Skills-compatible harnesses
-# Also links vendored pstack harness adapters into ~/.{claude,agents}/docs/harness
-# so relative links like ../../docs/harness/dsh.md resolve from symlinked skills.
+# Also links vendored pstack support paths (docs/harness, docs/guide, agents,
+# README.md) into ~/.{claude,agents}/ so relative links such as
+# ../../docs/harness/dsh.md and ../../docs/guide/02-poteto-mode.md resolve cleanly.
 # Each entry is a symlink into this repo. Use `git pull --recurse-submodules`
 # to update installed skills, including initialized submodules.
 
@@ -123,54 +124,37 @@ for DEST in "${DESTS[@]}"; do
   done
 done
 
-# Expose vendored pstack harness adapters alongside symlinked skills so
-# relative links such as ../../docs/harness/dsh.md resolve cleanly.
-HARNESS_SRC="$REPO/vendor/pstack/docs/harness"
-if [ -d "$HARNESS_SRC" ]; then
-  for HARNESS_PARENT in "$HOME/.claude/docs" "$HOME/.agents/docs"; do
-    resolved="$(canonical_existing_path "$HARNESS_PARENT")"
+# Expose vendored pstack support paths alongside symlinked skills so relative
+# links such as ../../docs/harness/dsh.md, ../../docs/guide/02-poteto-mode.md,
+# ../../agents/comment-sicko.md, and ../../README.md resolve cleanly.
+PSTACK_SUPPORT_PATHS=(
+  "docs/harness"
+  "docs/guide"
+  "agents"
+  "README.md"
+)
+for rel in "${PSTACK_SUPPORT_PATHS[@]}"; do
+  src="$REPO/vendor/pstack/$rel"
+  [ -e "$src" ] || continue
+  for BASE in "$HOME/.claude" "$HOME/.agents"; do
+    target="$BASE/$rel"
+    parent="$(dirname "$target")"
+    resolved="$(canonical_existing_path "$parent")"
     case "$resolved" in
       "$REPO"|"$REPO"/*)
-        echo "error: $HARNESS_PARENT resolves into this repo ($resolved)." >&2
+        echo "error: $parent resolves into this repo ($resolved)." >&2
         echo "Remove the symlink into this repo and re-run; the script will recreate it as a real dir." >&2
         exit 1
         ;;
     esac
 
-    mkdir -p "$HARNESS_PARENT"
-    target="$HARNESS_PARENT/harness"
+    mkdir -p "$parent"
 
     if [ -e "$target" ] && [ ! -L "$target" ]; then
       rm -rf "$target"
     fi
 
-    ln -sfn "$HARNESS_SRC" "$target"
-    echo "linked harness -> $HARNESS_SRC ($HARNESS_PARENT)"
+    ln -sfn "$src" "$target"
+    echo "linked $rel -> $src ($BASE)"
   done
-fi
-
-# Expose vendored pstack agent prompts alongside symlinked skills so
-# relative links such as ../../agents/comment-sicko.md resolve cleanly.
-AGENTS_SRC="$REPO/vendor/pstack/agents"
-if [ -d "$AGENTS_SRC" ]; then
-  for AGENTS_PARENT in "$HOME/.claude" "$HOME/.agents"; do
-    resolved="$(canonical_existing_path "$AGENTS_PARENT")"
-    case "$resolved" in
-      "$REPO"|"$REPO"/*)
-        echo "error: $AGENTS_PARENT resolves into this repo ($resolved)." >&2
-        echo "Remove the symlink into this repo and re-run; the script will recreate it as a real dir." >&2
-        exit 1
-        ;;
-    esac
-
-    mkdir -p "$AGENTS_PARENT"
-    target="$AGENTS_PARENT/agents"
-
-    if [ -e "$target" ] && [ ! -L "$target" ]; then
-      rm -rf "$target"
-    fi
-
-    ln -sfn "$AGENTS_SRC" "$target"
-    echo "linked agents -> $AGENTS_SRC ($AGENTS_PARENT)"
-  done
-fi
+done
