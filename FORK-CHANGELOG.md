@@ -6,6 +6,24 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2026-12-29
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `558baad` (6 commits since `688f28b`).
+  - Resolved 3 conflicts from #1654 (`implement` calling `/tdd` before changing behaviour) across `skills/engineering/implement/SKILL.md`, `docs/engineering/implement.md`, and `skills/engineering/README.md`, adopting the new `/tdd` trigger wording while keeping this fork's `state-modeling` step and decoupled `code-review` phase.
+  - Dropped Mermaid's `securityLevel: "loose"` from `improve-codebase-architecture/HTML-REPORT.md` (#1652), added `.out-of-scope/grilling-pre-round-steps.md` (#1650), and added internal `aihero.dev` links to 4 skill docs (`codebase-design`, `domain-modeling`, `grill-with-docs`, `research`) (#1657). (#1651 was reverted in #1653.)
+- Synced pstack and cursor-team-kit to `21a2ea8` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Re-checked MeLlamoPablo/skills (`13ddc1a`), `vendor/vtrivedy` (`0bfbf8c`), and `vendor/ui-diff` (`66454fb`, remote still unreachable), all unchanged.
+
+## 2026-12-26
+
+### Upstream and vendored sync
+
+- Merged `upstream/main` at `688f28b` (1 commit since `9ea1c1c`). Added internal `aihero.dev` links across 6 skill docs (`retro`, `tdd`, `to-spec`, `to-tickets`, `grill-me`, `writing-for-agents`) (#1643).
+- Synced pstack and cursor-team-kit to `3f7f415` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Re-checked MeLlamoPablo/skills (`13ddc1a`), unchanged.
+
 ## 2026-12-23
 
 ### Upstream and vendored sync
