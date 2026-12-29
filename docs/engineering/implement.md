@@ -33,7 +33,7 @@ If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), [se
 A run has five steps, in order:
 
 1. Read the ticket and its spec, if it has one, and work out the seams. If the work is stateful and the spec carries no state model, pin one down first with [state-modeling](https://aihero.dev/skills-state-modeling).
-2. Drive [tdd](https://aihero.dev/skills-tdd) at the pre-agreed seams, one red-green slice at a time.
+2. Before changing behaviour, drive [tdd](https://aihero.dev/skills-tdd), which agrees the seams with you, one red-green slice at a time.
 3. Typecheck often, run single test files as it goes.
 4. Run the full test suite once, at the end.
 5. Commit to the current branch.

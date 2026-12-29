@@ -10,7 +10,7 @@ If the user passes a ticket reference, fetch it (and its spec, if any) from the 
 
 If the work is stateful (a lifecycle or status field, a workflow, a job or queue, anything where events change which actions are legal) and the spec or ticket does not already carry its state model, call the Skill tool with "state-modeling" before the first test or line of implementation.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Before you change behaviour, call the Skill tool with "tdd".
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
