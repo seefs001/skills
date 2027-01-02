@@ -4,3 +4,6 @@
 [submodule "vendor/vtrivedy"]
 	path = vendor/vtrivedy
 	url = https://github.com/vtrivedy/skills.git
+[submodule "vendor/tisonkun"]
+	path = vendor/tisonkun
+	url = https://github.com/tisonkun/skills.git

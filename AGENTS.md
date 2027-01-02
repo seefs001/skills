@@ -39,6 +39,10 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 `vendor/vtrivedy/` is a pinned Git submodule of [`vtrivedy/skills`](https://github.com/vtrivedy/skills). Its skills (`eval-factory`, `research-depth`, `research-figures`, `research-writing`, and `theory-of-mind`) are linked locally and do not ship in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/vtrivedy` before `scripts/link-skills.sh`.
 
+### Vendored tisonkun/skills
+
+`vendor/tisonkun/` is a pinned Git submodule of [`tisonkun/skills`](https://github.com/tisonkun/skills). Its skill (`intention-group`) is linked locally and does not ship in the plugin. After cloning or pulling, run `git submodule update --init -- vendor/tisonkun` before `scripts/link-skills.sh`.
+
 ### Vendored MeLlamoPablo/skills
 
 `vendor/mellamopablo/` is a vendored copy of [`MeLlamoPablo/skills`](https://github.com/MeLlamoPablo/skills) (currently `summarize-pr` and `video-from-e2e`), linked locally and not shipped in the plugin. Sync it by hand, in the same session as every `upstream` (mattpocock/skills) sync:

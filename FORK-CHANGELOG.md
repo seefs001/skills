@@ -6,6 +6,12 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2027-01-02
+
+### Vendored tisonkun/skills
+
+- Pinned `vendor/tisonkun` submodule of [`tisonkun/skills`](https://github.com/tisonkun/skills) at `e6a0890278835678f44db55374c824fe37257759`, linking `intention-group` locally via `scripts/link-skills.sh` and mapping it in `AGENTS.md`, `skills/engineering/ask-matt/SKILL.md`, and `docs/engineering/ask-matt.md`.
+
 ## 2027-01-01
 
 ### Upstream and vendored sync

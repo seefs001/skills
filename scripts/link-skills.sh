@@ -55,7 +55,7 @@ while IFS= read -r -d '' skill_md; do
 done < <(find "$REPO/skills" -name SKILL.md -not -path '*/node_modules/*' -not -path '*/deprecated/*' -not -path '*/misc/*' -print0 | sort -z)
 
 # Link vendored skills after repo-owned skills so local names win.
-SUBMODULE_VENDORS=("vendor/ui-diff" "vendor/vtrivedy")
+SUBMODULE_VENDORS=("vendor/ui-diff" "vendor/vtrivedy" "vendor/tisonkun")
 for sub in "${SUBMODULE_VENDORS[@]}"; do
   for skill_md in "$REPO/$sub/skills"/*/SKILL.md; do
     [ -f "$skill_md" ] && continue 2
@@ -69,6 +69,7 @@ VENDOR_SKILL_ROOTS=(
   "$REPO/vendor/mellamopablo/skills"
   "$REPO/vendor/ui-diff/skills"
   "$REPO/vendor/vtrivedy/skills"
+  "$REPO/vendor/tisonkun/skills"
 )
 for root in "${VENDOR_SKILL_ROOTS[@]}"; do
   for src in "$root"/*; do
