@@ -6,6 +6,14 @@ keeping Seefs-specific changes separate from the upstream release history.
 Use this file for fork-only notes. The upstream package changelog remains in
 [CHANGELOG.md](./CHANGELOG.md).
 
+## 2027-01-01
+
+### Upstream and vendored sync
+
+- Checked `upstream/main` (`558baad`), unchanged since the last sync.
+- Synced pstack and cursor-team-kit to `6806285` (pstack `0.15.51`), content unchanged, so routing, docs, and adapters still apply.
+- Re-checked MeLlamoPablo/skills (`13ddc1a`), `vendor/vtrivedy` (`0bfbf8c`), and `vendor/ui-diff` (`66454fb`, remote still unreachable), all unchanged.
+
 ## 2026-12-29
 
 ### Upstream and vendored sync
